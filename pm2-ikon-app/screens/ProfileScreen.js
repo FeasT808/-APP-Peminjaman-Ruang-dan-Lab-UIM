@@ -1,6 +1,6 @@
 // screens/ProfileScreen.js
 // Container component: menyusun halaman profil dari komponen UI kit
-// dan menangani aksi tombol. Data profil kini diterima dari App.js.
+// dan menangani aksi tombol. Data profil diterima dari App.js.
  
 import { useState } from 'react';
 import {
@@ -19,6 +19,7 @@ import AppCard from '../components/AppCard';
 import { COLORS, SIZES, SPACING, TYPOGRAPHY } from '../constants/theme';
  
 const MENU = [
+  { icon: 'bullhorn', label: 'Pengumuman', key: 'pengumuman' },
   { icon: 'palette', label: 'Katalog UI Kit', key: 'uikit' },
   { icon: 'bell', label: 'Notifikasi', key: 'notif', badge: '3' },
   { icon: 'lock', label: 'Keamanan Akun', key: 'keamanan' },
@@ -30,8 +31,10 @@ const SOSMED = ['github', 'instagram', 'whatsapp', 'linkedin'];
 export default function ProfileScreen({
   profile,
   loading,
+  error,
   onEditProfile,
   onOpenUIKit,
+  onOpenAnnouncements,
 }) {
   const [loggingOut, setLoggingOut] = useState(false);
  
@@ -42,6 +45,8 @@ export default function ProfileScreen({
   const bukaMenu = (item) => {
     if (item.key === 'uikit') {
       onOpenUIKit();
+    } else if (item.key === 'pengumuman') {
+      onOpenAnnouncements();
     } else {
       segera(item.label);
     }
@@ -61,6 +66,18 @@ export default function ProfileScreen({
       <View style={styles.center}>
         <ActivityIndicator size="large" color={COLORS.primary} />
         <Text style={styles.muted}>Memuat profil...</Text>
+      </View>
+    );
+  }
+ 
+  // Penanganan error sederhana (dilengkapi pada Pertemuan 7)
+  if (error) {
+    return (
+      <View style={styles.center}>
+        <Text style={styles.error}>Gagal memuat profil: {error}</Text>
+        <Text style={styles.muted}>
+          Periksa json-server dan API_URL di constants/api.js
+        </Text>
       </View>
     );
   }
@@ -162,6 +179,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: COLORS.background,
     gap: SPACING.md,
+    padding: SPACING.xl,
   },
   titleRow: {
     flexDirection: 'row',
@@ -190,5 +208,11 @@ const styles = StyleSheet.create({
   muted: {
     ...TYPOGRAPHY.body,
     color: COLORS.muted,
+    textAlign: 'center',
+  },
+  error: {
+    ...TYPOGRAPHY.body,
+    color: COLORS.danger,
+    textAlign: 'center',
   },
 });

@@ -4,4 +4,4 @@
  
 // HP dan laptop harus terhubung ke jaringan Wi-Fi yang sama.
 // Jangan memakai localhost: di HP, localhost berarti HP itu sendiri.
-export const API_URL = 'http://192.168.0.104:3000';
+export const API_URL = 'http://192.168.1.59:3000';

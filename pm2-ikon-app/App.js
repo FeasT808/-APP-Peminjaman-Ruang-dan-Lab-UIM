@@ -1,13 +1,53 @@
-// App.js (sementara)
-// Menampilkan layar Uji Koneksi API.
+// App.js (Tahap 3)
+// Titik awal aplikasi: menyimpan data profil dari REST API dan memilih
+// layar yang tampil (sementara, sebelum memakai pustaka navigasi).
  
+import { useState } from 'react';
+import { Alert } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
-import ApiCheckScreen from './screens/ApiCheckScreen';
+import ProfileScreen from './screens/ProfileScreen';
+import EditProfileScreen from './screens/EditProfileScreen';
+import UIKitScreen from './screens/UIKitScreen';
+import useProfile from './hooks/useProfile';
  
 export default function App() {
+  const { profile, loading, error, saveProfile } = useProfile();
+  // Layar yang tampil: 'profile', 'edit', atau 'uikit'
+  const [screen, setScreen] = useState('profile');
+ 
+  const kembali = () => setScreen('profile');
+ 
+  // Baru (Pertemuan 6): menunggu server selesai menyimpan data
+  const simpanProfil = async (data) => {
+    await saveProfile(data);
+    setScreen('profile');
+    Alert.alert('Berhasil', 'Profil tersimpan di server.');
+  };
+ 
+  let content = (
+    <ProfileScreen
+      profile={profile}
+      loading={loading}
+      error={error}
+      onEditProfile={() => setScreen('edit')}
+      onOpenUIKit={() => setScreen('uikit')}
+    />
+  );
+  if (screen === 'edit') {
+    content = (
+      <EditProfileScreen
+        profile={profile}
+        onCancel={kembali}
+        onSave={simpanProfil}
+      />
+    );
+  } else if (screen === 'uikit') {
+    content = <UIKitScreen onBack={kembali} />;
+  }
+ 
   return (
     <>
-      <ApiCheckScreen />
+      {content}
       <StatusBar style="dark" />
     </>
   );

@@ -1,9 +1,10 @@
 // screens/EditProfileScreen.js
 // Container component: form edit profil dengan validasi, disusun
-// dari AppCard, AppInput, AppBadge, dan AppButton.
+// dari AppCard, AppInput, AppBadge, dan AppButton. Data dikirim
+// ke server melalui fungsi onSave dari App.js.
  
 import { useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 import AppButton from '../components/AppButton';
 import AppCard from '../components/AppCard';
 import AppInput from '../components/AppInput';
@@ -44,22 +45,24 @@ export default function EditProfileScreen({ profile, onCancel, onSave }) {
   };
   const errorOf = (field) => (touched[field] ? errors[field] : '');
  
-  const simpan = () => {
+  const simpan = async () => {
     setTouched(SEMUA_DISENTUH); // tampilkan semua error
     if (!valid) return;
  
-    // Simulasi menyimpan data selama 1,5 detik
+    // Kirim data ke server melalui onSave (PUT /profile)
     setSaving(true);
-    setTimeout(() => {
-      setSaving(false);
-      onSave({
+    try {
+      await onSave({
         ...profile,
         name: form.name.trim(),
         nim: form.nim,
         email: form.email.trim(),
         phone: form.phone,
       });
-    }, 1500);
+    } catch (err) {
+      Alert.alert('Gagal menyimpan', err.message);
+      setSaving(false);
+    }
   };
  
   return (
