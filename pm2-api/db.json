@@ -1,7 +1,7 @@
 {
   "profile": {
     "name": "Ahmad Ngiliyun",
-    "nim": "999C9999",
+    "nim": "9995556966",
     "prodi": "Informatika",
     "email": "ahmad@ngiliyun.my.id",
     "phone": "0823 1805 1564",
@@ -40,5 +40,6 @@
       "tanggal": "2026-10-09",
       "penting": true
     }
-  ]
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
 }
