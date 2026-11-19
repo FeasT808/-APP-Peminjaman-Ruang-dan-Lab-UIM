@@ -1,10 +1,13 @@
-import { StatusBar } from "expo-status-bar";
-import ProfileScreen from "./screens/ProfileScreen";
-
+// App.js (sementara)
+// Menampilkan Katalog UI Kit selama komponen sedang dibangun.
+ 
+import { StatusBar } from 'expo-status-bar';
+import UIKitScreen from './screens/UIKitScreen';
+ 
 export default function App() {
   return (
     <>
-      <ProfileScreen />
+      <UIKitScreen />
       <StatusBar style="dark" />
     </>
   );
