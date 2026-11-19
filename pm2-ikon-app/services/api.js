@@ -1,38 +1,30 @@
-// services/api.js
-// Lapisan layanan (service layer): semua komunikasi dengan REST API
-// dikumpulkan di sini, sehingga layar tidak perlu tahu detail URL.
+// services/api.js (versi axios)
+// Fungsi yang sama dengan versi fetch, ditulis memakai pustaka axios.
  
+import axios from 'axios';
 import { API_URL } from '../constants/api';
  
-// Fungsi umum untuk mengirim request dan membaca respons JSON
-async function request(endpoint, options = {}) {
-  const response = await fetch(`${API_URL}${endpoint}`, {
-    headers: { 'Content-Type': 'application/json' },
-    ...options,
+// Instance axios dengan alamat dasar dan batas waktu 10 detik
+const client = axios.create({
+  baseURL: API_URL,
+  timeout: 10000,
+});
+ 
+// axios otomatis mengubah respons menjadi objek (response.data)
+// dan otomatis melempar error untuk status 4xx dan 5xx
+export async function getProfile() {
+  const response = await client.get('/profile');
+  return response.data;
+}
+ 
+export async function updateProfile(data) {
+  const response = await client.put('/profile', data);
+  return response.data;
+}
+ 
+export async function getAnnouncements() {
+  const response = await client.get('/announcements', {
+    params: { _sort: '-tanggal' },
   });
- 
-  // fetch tidak melempar error untuk status 404 atau 500,
-  // jadi status respons harus diperiksa sendiri
-  if (!response.ok) {
-    throw new Error(`Request gagal dengan status ${response.status}`);
-  }
-  return response.json();
-}
- 
-// GET /profile: mengambil data profil
-export function getProfile() {
-  return request('/profile');
-}
- 
-// PUT /profile: mengganti seluruh data profil
-export function updateProfile(data) {
-  return request('/profile', {
-    method: 'PUT',
-    body: JSON.stringify(data),
-  });
-}
- 
-// GET /announcements: mengambil daftar pengumuman, terbaru di atas
-export function getAnnouncements() {
-  return request('/announcements?_sort=-tanggal');
+  return response.data;
 }
