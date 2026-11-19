@@ -1,4 +1,8 @@
-import { useState } from "react";
+// screens/ProfileScreen.js
+// Container component: menyusun halaman profil dari komponen UI kit
+// dan menangani aksi tombol. Data profil kini diterima dari App.js.
+ 
+import { useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -6,51 +10,66 @@ import {
   StyleSheet,
   Text,
   View,
-} from "react-native";
-import FaSolid from "@react-native-vector-icons/fontawesome-free-solid";
-import FaBrands from "@react-native-vector-icons/fontawesome-free-brands";
-import ProfileCard from "../components/ProfileCard";
-import MenuItem from "../components/MenuItem";
-import AppButton from "../components/AppButton";
-import useProfile from "../hooks/useProfile";
-import { COLORS, SIZES } from "../constants/theme";
-
+} from 'react-native';
+import FaBrands from '@react-native-vector-icons/fontawesome-free-brands';
+import ProfileCard from '../components/ProfileCard';
+import MenuItem from '../components/MenuItem';
+import AppButton from '../components/AppButton';
+import AppCard from '../components/AppCard';
+import { COLORS, SIZES, SPACING, TYPOGRAPHY } from '../constants/theme';
+ 
 const MENU = [
-  { icon: "bell", label: "Notifikasi" },
-  { icon: "lock", label: "Keamanan Akun" },
-  { icon: "circle-question", label: "Bantuan" },
+  { icon: 'palette', label: 'Katalog UI Kit', key: 'uikit' },
+  { icon: 'bell', label: 'Notifikasi', key: 'notif', badge: '3' },
+  { icon: 'lock', label: 'Keamanan Akun', key: 'keamanan' },
+  { icon: 'circle-question', label: 'Bantuan', key: 'bantuan' },
 ];
-
-const SOSMED = ["github", "instagram", "whatsapp", "linkedin"];
-
-export default function ProfileScreen() {
-  const { profile, loading } = useProfile();
+ 
+const SOSMED = ['github', 'instagram', 'whatsapp', 'linkedin'];
+ 
+export default function ProfileScreen({
+  profile,
+  loading,
+  onEditProfile,
+  onOpenUIKit,
+}) {
   const [loggingOut, setLoggingOut] = useState(false);
-
+ 
   const segera = (fitur) => {
-    Alert.alert(fitur, "Fitur ini akan dibuat pada pertemuan berikutnya.");
+    Alert.alert(fitur, 'Fitur ini akan dibuat pada pertemuan berikutnya.');
   };
-
+ 
+  const bukaMenu = (item) => {
+    if (item.key === 'uikit') {
+      onOpenUIKit();
+    } else {
+      segera(item.label);
+    }
+  };
+ 
   // Simulasi proses keluar akun selama 1,5 detik
   const keluar = () => {
     setLoggingOut(true);
     setTimeout(() => {
       setLoggingOut(false);
-      Alert.alert("Keluar", "Anda berhasil keluar (simulasi).");
+      Alert.alert('Keluar', 'Anda berhasil keluar (simulasi).');
     }, 1500);
   };
-
+ 
   if (loading) {
     return (
       <View style={styles.center}>
         <ActivityIndicator size="large" color={COLORS.primary} />
-        <Text style={styles.loadingText}>Memuat profil...</Text>
+        <Text style={styles.muted}>Memuat profil...</Text>
       </View>
     );
   }
-
+ 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
+    <ScrollView
+      style={styles.screen}
+      contentContainerStyle={styles.content}
+    >
       <View style={styles.titleRow}>
         <Text style={styles.title}>Profil Saya</Text>
         <AppButton
@@ -58,49 +77,51 @@ export default function ProfileScreen() {
           variant="ghost"
           size="sm"
           accessibilityLabel="Pengaturan"
-          onPress={() => segera("Pengaturan")}
+          onPress={() => segera('Pengaturan')}
         />
       </View>
-
+ 
       <ProfileCard
         name={profile.name}
         nim={profile.nim}
         prodi={profile.prodi}
         email={profile.email}
         phone={profile.phone}
+        status={profile.status}
       />
-
+ 
       <View style={styles.actionRow}>
         <AppButton
           title="Edit Profil"
           icon="pen-to-square"
           style={styles.actionButton}
-          onPress={() => segera("Edit Profil")}
+          onPress={onEditProfile}
         />
         <AppButton
           title="Bagikan"
           icon="share-nodes"
           variant="outline"
           style={styles.actionButton}
-          onPress={() => segera("Bagikan")}
+          onPress={() => segera('Bagikan')}
         />
       </View>
-
+ 
       <Text style={styles.section}>Pengaturan Akun</Text>
-      <View style={styles.menuCard}>
+      <AppCard padded={false}>
         {MENU.map((item, index) => (
           <MenuItem
-            key={item.label}
+            key={item.key}
             icon={item.icon}
             label={item.label}
+            badge={item.badge}
             isLast={index === MENU.length - 1}
-            onPress={() => segera(item.label)}
+            onPress={() => bukaMenu(item)}
           />
         ))}
-      </View>
-
+      </AppCard>
+ 
       <Text style={styles.section}>Media Sosial</Text>
-      <View style={styles.sosmedRow}>
+      <AppCard style={styles.sosmedRow}>
         {SOSMED.map((name) => (
           <FaBrands
             key={name}
@@ -109,10 +130,10 @@ export default function ProfileScreen() {
             color={COLORS.dark}
           />
         ))}
-      </View>
-
+      </AppCard>
+ 
       <AppButton
-        title={loggingOut ? "Memproses..." : "Keluar"}
+        title={loggingOut ? 'Memproses...' : 'Keluar'}
         icon="right-from-bracket"
         variant="danger"
         size="lg"
@@ -123,7 +144,7 @@ export default function ProfileScreen() {
     </ScrollView>
   );
 }
-
+ 
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
@@ -131,56 +152,43 @@ const styles = StyleSheet.create({
   },
   content: {
     paddingTop: 64,
-    paddingHorizontal: SIZES.padding,
-    paddingBottom: 32,
-    gap: 16,
+    paddingHorizontal: SPACING.lg,
+    paddingBottom: SPACING.xxl,
+    gap: SPACING.lg,
   },
   center: {
     flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
+    alignItems: 'center',
+    justifyContent: 'center',
     backgroundColor: COLORS.background,
-    gap: 12,
+    gap: SPACING.md,
   },
   titleRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
   },
   title: {
-    fontSize: 24,
-    fontWeight: "bold",
+    ...TYPOGRAPHY.title,
     color: COLORS.dark,
   },
   actionRow: {
-    flexDirection: "row",
-    gap: 12,
+    flexDirection: 'row',
+    gap: SPACING.md,
   },
   actionButton: {
     flex: 1,
   },
   section: {
-    fontSize: 14,
-    fontWeight: "bold",
+    ...TYPOGRAPHY.label,
     color: COLORS.muted,
   },
-  menuCard: {
-    backgroundColor: COLORS.card,
-    borderRadius: SIZES.radius,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    overflow: "hidden",
-  },
   sosmedRow: {
-    flexDirection: "row",
-    justifyContent: "space-evenly",
-    backgroundColor: COLORS.card,
-    borderRadius: SIZES.radius,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    paddingVertical: SIZES.padding,
+    flexDirection: 'row',
+    justifyContent: 'space-evenly',
   },
-  loadingText: {
+  muted: {
+    ...TYPOGRAPHY.body,
     color: COLORS.muted,
   },
 });

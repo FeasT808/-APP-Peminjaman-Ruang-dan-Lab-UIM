@@ -1,57 +1,70 @@
-import { StyleSheet, Text, View } from "react-native";
-import IconCircle from "./IconCircle";
-import IconLabel from "./IconLabel";
-import { COLORS, SIZES } from "../constants/theme";
-
-export default function ProfileCard({ name, nim, prodi, email, phone }) {
+// components/ProfileCard.js
+// Presentational component: kartu profil yang kini disusun dari
+// AppCard, AppBadge, dan design tokens.
+ 
+import { StyleSheet, Text, View } from 'react-native';
+import AppCard from './AppCard';
+import AppBadge from './AppBadge';
+import IconCircle from './IconCircle';
+import IconLabel from './IconLabel';
+import { COLORS, SIZES, SPACING, TYPOGRAPHY } from '../constants/theme';
+ 
+export default function ProfileCard({
+  name,
+  nim,
+  prodi,
+  email,
+  phone,
+  status,
+}) {
   return (
-    <View style={styles.card}>
+    <AppCard variant="elevated">
       <View style={styles.header}>
         <IconCircle icon="user" diameter={64} size={SIZES.iconLg} />
         <View style={styles.headerText}>
           <Text style={styles.name}>{name}</Text>
           <Text style={styles.prodi}>Program Studi {prodi}</Text>
+          {status ? (
+            <AppBadge
+              label={`Mahasiswa ${status}`}
+              variant="success"
+              icon="circle-check"
+              size="sm"
+            />
+          ) : null}
         </View>
       </View>
-
+ 
       <View style={styles.divider} />
-
+ 
       <IconLabel icon="id-card" label={nim} />
       <IconLabel icon="envelope" label={email} />
       <IconLabel icon="phone" label={phone} />
-    </View>
+    </AppCard>
   );
 }
-
+ 
 const styles = StyleSheet.create({
-  card: {
-    backgroundColor: COLORS.card,
-    borderRadius: SIZES.radius,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    padding: SIZES.padding,
-    gap: 10,
-  },
   header: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACING.md,
   },
   headerText: {
     flex: 1,
+    gap: 2,
   },
   name: {
-    fontSize: 20,
-    fontWeight: "bold",
+    ...TYPOGRAPHY.heading,
     color: COLORS.dark,
   },
   prodi: {
-    fontSize: 14,
+    ...TYPOGRAPHY.caption,
     color: COLORS.muted,
+    marginBottom: SPACING.xs,
   },
   divider: {
     height: 1,
     backgroundColor: COLORS.border,
-    marginVertical: 4,
   },
 });
