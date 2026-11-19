@@ -4,6 +4,7 @@
  
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import AppButton from '../components/AppButton';
+import AppBadge from '../components/AppBadge';
 import { COLORS, RADIUS, SPACING, TYPOGRAPHY } from '../constants/theme';
  
 const WARNA = [
@@ -18,6 +19,7 @@ const WARNA = [
 ];
 const HURUF = ['title', 'heading', 'body', 'label', 'caption'];
 const JARAK = ['xs', 'sm', 'md', 'lg', 'xl', 'xxl'];
+const BADGE = ['neutral', 'primary', 'success', 'warning', 'danger'];
  
 // Komponen kecil untuk judul setiap bagian katalog
 function Section({ title, children }) {
@@ -99,6 +101,25 @@ export default function UIKitScreen({ onBack }) {
       </Section>
  
       {/* SECTION BERIKUTNYA: tempel di atas baris ini */}
+      <Section title="5. Badge">
+        <View style={styles.wrap}>
+          {BADGE.map((nama) => (
+            <AppBadge key={nama} label={nama} variant={nama} />
+          ))}
+        </View>
+        <View style={styles.wrap}>
+          {BADGE.map((nama) => (
+            <AppBadge key={nama} label={nama} variant={nama} solid />
+          ))}
+        </View>
+        <View style={styles.wrap}>
+          <AppBadge label="Lunas" variant="success" icon="circle-check" />
+          <AppBadge label="Menunggu" variant="warning" icon="clock" />
+          <AppBadge label="Ditolak" variant="danger" icon="circle-xmark" />
+          <AppBadge label="Baru" variant="primary" size="sm" solid />
+          <AppBadge label="99+" variant="danger" size="sm" solid />
+        </View>
+      </Section>
     </ScrollView>
   );
 }
