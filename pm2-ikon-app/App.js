@@ -1,4 +1,4 @@
-// App.js (Tahap 3)
+// App.js
 // Titik awal aplikasi: menyimpan data profil dari REST API dan memilih
 // layar yang tampil (sementara, sebelum memakai pustaka navigasi).
  
@@ -8,11 +8,12 @@ import { StatusBar } from 'expo-status-bar';
 import ProfileScreen from './screens/ProfileScreen';
 import EditProfileScreen from './screens/EditProfileScreen';
 import UIKitScreen from './screens/UIKitScreen';
+import AnnouncementScreen from './screens/AnnouncementScreen';
 import useProfile from './hooks/useProfile';
  
 export default function App() {
   const { profile, loading, error, saveProfile } = useProfile();
-  // Layar yang tampil: 'profile', 'edit', atau 'uikit'
+  // Layar yang tampil: 'profile', 'edit', 'uikit', atau 'pengumuman'
   const [screen, setScreen] = useState('profile');
  
   const kembali = () => setScreen('profile');
@@ -31,6 +32,7 @@ export default function App() {
       error={error}
       onEditProfile={() => setScreen('edit')}
       onOpenUIKit={() => setScreen('uikit')}
+      onOpenAnnouncements={() => setScreen('pengumuman')}
     />
   );
   if (screen === 'edit') {
@@ -43,6 +45,8 @@ export default function App() {
     );
   } else if (screen === 'uikit') {
     content = <UIKitScreen onBack={kembali} />;
+  } else if (screen === 'pengumuman') {
+    content = <AnnouncementScreen onBack={kembali} />;
   }
  
   return (
