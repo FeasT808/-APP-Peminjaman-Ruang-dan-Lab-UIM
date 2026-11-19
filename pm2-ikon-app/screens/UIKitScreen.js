@@ -6,6 +6,9 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import AppButton from '../components/AppButton';
 import AppBadge from '../components/AppBadge';
 import AppCard from '../components/AppCard';
+import { useState } from 'react';
+import AppInput from '../components/AppInput';
+import { isEmail } from '../utils/validators';
 import { COLORS, RADIUS, SPACING, TYPOGRAPHY } from '../constants/theme';
  
 const WARNA = [
@@ -151,6 +154,9 @@ export default function UIKitScreen({ onBack }) {
           <Text style={styles.caption}>Kartu ini dapat ditekan.</Text>
         </AppCard>
       </Section>
+      <Section title="7. Input">
+        <InputShowcase />
+      </Section>
     </ScrollView>
   );
 }
@@ -221,3 +227,46 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.primary,
   },
 });
+// Contoh pemakaian AppInput (memiliki state sendiri)
+function InputShowcase() {
+  const [nama, setNama] = useState('');
+  const [email, setEmail] = useState('ahmad@');
+  const [sandi, setSandi] = useState('');
+ 
+  return (
+    <>
+      <AppInput
+        label="Nama"
+        icon="user"
+        placeholder="Tulis nama Anda"
+        value={nama}
+        onChangeText={setNama}
+        helper="Teks bantuan tampil di sini"
+        maxLength={30}
+      />
+      <AppInput
+        label="Email"
+        icon="envelope"
+        value={email}
+        onChangeText={setEmail}
+        error={isEmail(email)}
+        keyboardType="email-address"
+        autoCapitalize="none"
+      />
+      <AppInput
+        label="Kata Sandi"
+        icon="lock"
+        value={sandi}
+        onChangeText={setSandi}
+        helper="Minimal 8 karakter"
+        secureTextEntry
+      />
+      <AppInput
+        label="Program Studi"
+        icon="graduation-cap"
+        value="Informatika"
+        editable={false}
+      />
+    </>
+  );
+}
