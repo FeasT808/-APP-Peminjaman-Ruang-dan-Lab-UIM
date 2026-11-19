@@ -5,6 +5,7 @@
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import AppButton from '../components/AppButton';
 import AppBadge from '../components/AppBadge';
+import AppCard from '../components/AppCard';
 import { COLORS, RADIUS, SPACING, TYPOGRAPHY } from '../constants/theme';
  
 const WARNA = [
@@ -119,6 +120,36 @@ export default function UIKitScreen({ onBack }) {
           <AppBadge label="Baru" variant="primary" size="sm" solid />
           <AppBadge label="99+" variant="danger" size="sm" solid />
         </View>
+      </Section>
+      <Section title="6. Card">
+        <AppCard title="Outlined" subtitle="Variant bawaan" icon="square">
+          <Text style={styles.caption}>Garis tepi tanpa bayangan.</Text>
+        </AppCard>
+        <AppCard
+          variant="elevated"
+          title="Elevated"
+          subtitle="Dengan bayangan"
+          icon="layer-group"
+        >
+          <Text style={styles.caption}>Untuk konten utama di layar.</Text>
+        </AppCard>
+        <AppCard
+          variant="filled"
+          title="Filled"
+          subtitle="Latar berwarna"
+          icon="fill-drip"
+        >
+          <Text style={styles.caption}>Untuk info atau pengumuman.</Text>
+        </AppCard>
+        <AppCard
+          title="Tugas 1: Mini UI Kit"
+          subtitle="Dikumpulkan Minggu ke-5"
+          icon="clipboard-list"
+          right={<AppBadge label="Aktif" variant="primary" size="sm" />}
+          onPress={() => console.log('Card Tugas 1 ditekan')}
+        >
+          <Text style={styles.caption}>Kartu ini dapat ditekan.</Text>
+        </AppCard>
       </Section>
     </ScrollView>
   );
