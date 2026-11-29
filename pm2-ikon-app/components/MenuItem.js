@@ -1,26 +1,34 @@
 // components/MenuItem.js
 // Presentational component: satu baris menu yang dapat ditekan,
 // kini dapat menampilkan badge (misalnya jumlah notifikasi).
+// Pertemuan 9: warna diambil dari tema aktif melalui useTheme().
  
+import { useMemo } from 'react';
 import { Pressable, StyleSheet, Text } from 'react-native';
 import FaSolid from '@react-native-vector-icons/fontawesome-free-solid';
 import IconCircle from './IconCircle';
 import AppBadge from './AppBadge';
-import { COLORS, SIZES, SPACING, TYPOGRAPHY } from '../constants/theme';
+import { SIZES, SPACING, TYPOGRAPHY } from '../constants/theme';
+import { useTheme } from '../contexts/ThemeContext';
  
 export default function MenuItem({
   icon,
   label,
-  color = COLORS.primary,
+  color,
   badge,
   isLast = false,
   onPress,
 }) {
+  const { colors } = useTheme();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
+  // Warna bawaan diambil dari tema aktif
+  const warna = color ?? colors.primary;
+ 
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      android_ripple={{ color: COLORS.border }}
+      android_ripple={{ color: colors.border }}
       style={({ pressed }) => [
         styles.row,
         isLast ? styles.noBorder : null,
@@ -31,12 +39,12 @@ export default function MenuItem({
         icon={icon}
         diameter={36}
         size={SIZES.iconSm}
-        background={color}
+        background={warna}
       />
       <Text
         style={[
           styles.label,
-          color === COLORS.danger ? styles.danger : null,
+          warna === colors.danger ? styles.danger : null,
         ]}
       >
         {label}
@@ -50,36 +58,37 @@ export default function MenuItem({
           style={styles.badge}
         />
       ) : null}
-      <FaSolid name="chevron-right" size={14} color={COLORS.muted} />
+      <FaSolid name="chevron-right" size={14} color={colors.muted} />
     </Pressable>
   );
 }
  
-const styles = StyleSheet.create({
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: SPACING.md,
-    paddingVertical: SPACING.md,
-    paddingHorizontal: SPACING.lg,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.border,
-  },
-  noBorder: {
-    borderBottomWidth: 0,
-  },
-  pressed: {
-    backgroundColor: COLORS.background,
-  },
-  label: {
-    flex: 1,
-    ...TYPOGRAPHY.body,
-    color: COLORS.dark,
-  },
-  danger: {
-    color: COLORS.danger,
-  },
-  badge: {
-    alignSelf: 'center',
-  },
-});
+const makeStyles = (colors) =>
+  StyleSheet.create({
+    row: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: SPACING.md,
+      paddingVertical: SPACING.md,
+      paddingHorizontal: SPACING.lg,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.border,
+    },
+    noBorder: {
+      borderBottomWidth: 0,
+    },
+    pressed: {
+      backgroundColor: colors.background,
+    },
+    label: {
+      flex: 1,
+      ...TYPOGRAPHY.body,
+      color: colors.dark,
+    },
+    danger: {
+      color: colors.danger,
+    },
+    badge: {
+      alignSelf: 'center',
+    },
+  });

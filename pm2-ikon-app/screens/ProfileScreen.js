@@ -2,8 +2,8 @@
 // Container component: menyusun halaman profil dari komponen UI kit
 // dan menangani aksi tombol. Data profil diterima dari App.js.
 // Pertemuan 7: tampilan error dengan coba lagi dan pull-to-refresh.
- 
-import { useState } from 'react';
+
+import { useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -20,7 +20,14 @@ import AppButton from '../components/AppButton';
 import AppCard from '../components/AppCard';
 import StateMessage from '../components/StateMessage';
 import ErrorBanner from '../components/ErrorBanner';
-import { COLORS, SIZES, SPACING, TYPOGRAPHY } from '../constants/theme';
+import SettingSwitch from '../components/SettingSwitch';
+import { SIZES, SPACING, TYPOGRAPHY } from '../constants/theme';
+import { useTheme } from '../contexts/ThemeContext';
+
+// Data global dari Context: tidak perlu dikirim lewat props App.js
+const { colors, isDark, toggleTheme } = useTheme();
+const styles = useMemo(() => makeStyles(colors), [colors]);
+
  
 const MENU = [
   { icon: 'bullhorn', label: 'Pengumuman', key: 'pengumuman' },
@@ -144,6 +151,14 @@ export default function ProfileScreen({
           onPress={() => segera('Bagikan')}
         />
       </View>
+      <Text style={styles.section}>Tampilan</Text>
+      <SettingSwitch
+        icon="moon"
+        label="Mode Gelap"
+        description="Tema berlaku di semua layar"
+        value={isDark}
+        onValueChange={toggleTheme}
+      />
  
       <Text style={styles.section}>Pengaturan Akun</Text>
       <AppCard padded={false}>
@@ -184,7 +199,8 @@ export default function ProfileScreen({
   );
 }
  
-const styles = StyleSheet.create({
+const makeStyles = (colors) =>
+  StyleSheet.create({
   screen: {
     flex: 1,
     backgroundColor: COLORS.background,

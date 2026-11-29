@@ -1,27 +1,29 @@
 // components/AppCard.js
 // Presentational component: wadah konten dengan tiga variant.
 // Jika diberi props onPress, kartu dapat ditekan.
+// Pertemuan 9: warna diambil dari tema aktif melalui useTheme().
  
+import { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import IconCircle from './IconCircle';
 import {
-  COLORS,
   RADIUS,
   SHADOWS,
   SIZES,
   SPACING,
   TYPOGRAPHY,
 } from '../constants/theme';
+import { useTheme } from '../contexts/ThemeContext';
  
-const VARIANTS = {
+const makeVariants = (colors) => ({
   outlined: {
-    backgroundColor: COLORS.card,
+    backgroundColor: colors.card,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
   },
-  elevated: { backgroundColor: COLORS.card, ...SHADOWS.card },
-  filled: { backgroundColor: COLORS.primaryLight },
-};
+  elevated: { backgroundColor: colors.card, ...SHADOWS.card },
+  filled: { backgroundColor: colors.primaryLight },
+});
  
 export default function AppCard({
   title,
@@ -35,6 +37,10 @@ export default function AppCard({
   children,
   style,
 }) {
+  const { colors } = useTheme();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
+  const variants = useMemo(() => makeVariants(colors), [colors]);
+ 
   // Bagian kepala kartu hanya dibuat jika ada title
   const header = title ? (
     <View style={styles.header}>
@@ -52,7 +58,7 @@ export default function AppCard({
  
   const cardStyle = [
     styles.base,
-    VARIANTS[variant] ?? VARIANTS.outlined,
+    variants[variant] ?? variants.outlined,
     padded ? styles.padded : null,
     style,
   ];
@@ -84,32 +90,33 @@ export default function AppCard({
   );
 }
  
-const styles = StyleSheet.create({
-  base: {
-    borderRadius: RADIUS.lg,
-    gap: SPACING.md,
-    overflow: 'hidden',
-  },
-  padded: {
-    padding: SPACING.lg,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: SPACING.md,
-  },
-  headerText: {
-    flex: 1,
-  },
-  title: {
-    ...TYPOGRAPHY.heading,
-    color: COLORS.dark,
-  },
-  subtitle: {
-    ...TYPOGRAPHY.caption,
-    color: COLORS.muted,
-  },
-  pressed: {
-    opacity: 0.85,
-  },
-});
+const makeStyles = (colors) =>
+  StyleSheet.create({
+    base: {
+      borderRadius: RADIUS.lg,
+      gap: SPACING.md,
+      overflow: 'hidden',
+    },
+    padded: {
+      padding: SPACING.lg,
+    },
+    header: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: SPACING.md,
+    },
+    headerText: {
+      flex: 1,
+    },
+    title: {
+      ...TYPOGRAPHY.heading,
+      color: colors.dark,
+    },
+    subtitle: {
+      ...TYPOGRAPHY.caption,
+      color: colors.muted,
+    },
+    pressed: {
+      opacity: 0.85,
+    },
+  });

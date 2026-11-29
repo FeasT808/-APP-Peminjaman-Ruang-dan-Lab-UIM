@@ -1,28 +1,35 @@
-import { ActivityIndicator, Pressable, StyleSheet, Text } from "react-native";
-import FaSolid from "@react-native-vector-icons/fontawesome-free-solid";
-import { COLORS } from "../constants/theme";
-
+import { useMemo } from 'react';
+import {
+  ActivityIndicator,
+  Pressable,
+  StyleSheet,
+  Text,
+} from 'react-native';
+import FaSolid from '@react-native-vector-icons/fontawesome-free-solid';
+import { RADIUS } from '../constants/theme';
+import { useTheme } from '../contexts/ThemeContext';
+ 
 // Warna untuk setiap variant tombol
-const VARIANTS = {
+const makeVariants = (colors) => ({
   primary: {
-    bg: COLORS.primary,
-    text: COLORS.card,
-    border: COLORS.primary,
+    bg: colors.primary,
+    text: colors.white,
+    border: colors.primary,
   },
   secondary: {
-    bg: COLORS.primaryLight,
-    text: COLORS.primary,
-    border: COLORS.primaryLight,
+    bg: colors.primaryLight,
+    text: colors.primary,
+    border: colors.primaryLight,
   },
   outline: {
-    bg: "transparent",
-    text: COLORS.primary,
-    border: COLORS.primary,
+    bg: 'transparent',
+    text: colors.primary,
+    border: colors.primary,
   },
-  ghost: { bg: "transparent", text: COLORS.primary, border: "transparent" },
-  danger: { bg: COLORS.danger, text: COLORS.card, border: COLORS.danger },
-};
-
+  ghost: { bg: 'transparent', text: colors.primary, border: 'transparent' },
+  danger: { bg: colors.danger, text: colors.white, border: colors.danger },
+});
+ 
 // Ukuran untuk setiap size tombol (termasuk ukuran ikon dan jarak)
 const BUTTON_SIZES = {
   sm: { height: 36, paddingHorizontal: 12, fontSize: 14, icon: 14, gap: 6 },
@@ -35,21 +42,24 @@ const BUTTON_SIZES = {
     gap: 10,
   },
 };
-
+ 
 export default function AppButton({
   title,
   onPress,
-  variant = "primary",
-  size = "md",
+  variant = 'primary',
+  size = 'md',
   icon,
-  iconPosition = "left",
+  iconPosition = 'left',
   disabled = false,
   loading = false,
   fullWidth = false,
   accessibilityLabel,
   style,
 }) {
-  const v = VARIANTS[variant] ?? VARIANTS.primary;
+  const { colors } = useTheme();
+  const variants = useMemo(() => makeVariants(colors), [colors]);
+ 
+  const v = variants[variant] ?? variants.primary;
   const s = BUTTON_SIZES[size] ?? BUTTON_SIZES.md;
 
   // Tombol tidak bisa ditekan saat disabled ATAU saat loading
