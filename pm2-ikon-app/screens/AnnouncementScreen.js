@@ -1,23 +1,24 @@
 // screens/AnnouncementScreen.js
-// Container component: mengambil daftar pengumuman dari REST API
-// lalu menampilkannya dengan FlatList.
+// Container component: daftar pengumuman dari REST API dengan empat
+// kondisi tampilan (loading, error, kosong, berhasil) dan
+// pull-to-refresh.
  
-import {
-  ActivityIndicator,
-  FlatList,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { FlatList, StyleSheet, Text, View } from 'react-native';
 import AppButton from '../components/AppButton';
 import AnnouncementCard from '../components/AnnouncementCard';
+import ErrorBanner from '../components/ErrorBanner';
+import SkeletonCard from '../components/SkeletonCard';
+import StateMessage from '../components/StateMessage';
 import useAnnouncements from '../hooks/useAnnouncements';
+import { formatJam } from '../utils/format';
 import { COLORS, SPACING, TYPOGRAPHY } from '../constants/theme';
  
 export default function AnnouncementScreen({ onBack }) {
-  const { items, loading, error } = useAnnouncements();
+  const { items, status, error, refreshing, updatedAt, reload, refresh } =
+    useAnnouncements();
+  // Refresh gagal: data lama tetap tampil, pesan muncul di bagian atas
+  const refreshError = status === 'success' ? error : null;
  
-  // Bagian atas daftar: tombol kembali, judul, dan jumlah data
   const header = (
     <View style={styles.header}>
       <View style={styles.titleRow}>
@@ -30,33 +31,46 @@ export default function AnnouncementScreen({ onBack }) {
         />
         <Text style={styles.title}>Pengumuman</Text>
       </View>
-      {loading ? null : (
+      {updatedAt ? (
         <Text style={styles.muted}>
-          {items.length} pengumuman dari server
+          {items.length} pengumuman, diperbarui pukul {formatJam(updatedAt)}
         </Text>
-      )}
+      ) : null}
+      <ErrorBanner message={refreshError} />
     </View>
   );
  
-  if (loading) {
+  // 1. Loading pertama: kerangka kartu (skeleton)
+  if (status === 'loading') {
     return (
-      <View style={styles.center}>
-        <ActivityIndicator size="large" color={COLORS.primary} />
-        <Text style={styles.muted}>Mengambil data dari server...</Text>
+      <View style={[styles.screen, styles.content]}>
+        {header}
+        <SkeletonCard />
+        <SkeletonCard />
+        <SkeletonCard />
       </View>
     );
   }
  
-  // Penanganan error sederhana (dilengkapi pada Pertemuan 7)
-  if (error) {
+  // 2. Error: pesan yang mudah dipahami dan tombol coba lagi
+  if (status === 'error') {
     return (
-      <View style={styles.center}>
-        <Text style={styles.error}>Gagal memuat data: {error}</Text>
-        <AppButton title="Kembali" variant="outline" onPress={onBack} />
+      <View style={[styles.screen, styles.content]}>
+        {header}
+        <StateMessage
+          tone="danger"
+          icon="wifi"
+          title="Gagal memuat pengumuman"
+          message={error}
+          actionTitle="Coba Lagi"
+          actionIcon="rotate-right"
+          onAction={reload}
+        />
       </View>
     );
   }
  
+  // 3. Berhasil (dan 4. kosong): daftar dengan pull-to-refresh
   return (
     <FlatList
       style={styles.screen}
@@ -65,6 +79,15 @@ export default function AnnouncementScreen({ onBack }) {
       keyExtractor={(item) => item.id}
       renderItem={({ item }) => <AnnouncementCard item={item} />}
       ListHeaderComponent={header}
+      ListEmptyComponent={
+        <StateMessage
+          icon="inbox"
+          title="Belum ada pengumuman"
+          message="Tarik layar ke bawah untuk memeriksa lagi."
+        />
+      }
+      refreshing={refreshing}
+      onRefresh={refresh}
     />
   );
 }
@@ -80,16 +103,8 @@ const styles = StyleSheet.create({
     paddingBottom: SPACING.xxl,
     gap: SPACING.md,
   },
-  center: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: COLORS.background,
-    gap: SPACING.md,
-    padding: SPACING.xl,
-  },
   header: {
-    gap: SPACING.xs,
+    gap: SPACING.sm,
     marginBottom: SPACING.xs,
   },
   titleRow: {
@@ -104,10 +119,5 @@ const styles = StyleSheet.create({
   muted: {
     ...TYPOGRAPHY.label,
     color: COLORS.muted,
-  },
-  error: {
-    ...TYPOGRAPHY.body,
-    color: COLORS.danger,
-    textAlign: 'center',
   },
 });

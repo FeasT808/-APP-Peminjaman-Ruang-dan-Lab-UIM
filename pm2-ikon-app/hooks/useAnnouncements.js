@@ -1,27 +1,12 @@
 // hooks/useAnnouncements.js
-// Custom hook: mengambil daftar pengumuman dari REST API.
+// Custom hook: daftar pengumuman dari REST API. Pertemuan 7: cukup
+// memanggil useApi dengan fungsi getAnnouncements.
  
-import { useEffect, useState } from 'react';
+import useApi from './useApi';
 import { getAnnouncements } from '../services/api';
  
 export default function useAnnouncements() {
-  const [items, setItems] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
- 
-  useEffect(() => {
-    const muat = async () => {
-      try {
-        const data = await getAnnouncements();
-        setItems(data);
-      } catch (err) {
-        setError(err.message);
-      } finally {
-        setLoading(false);
-      }
-    };
-    muat();
-  }, []);
- 
-  return { items, loading, error };
+  const api = useApi(getAnnouncements);
+  // Selama data belum ada, kembalikan array kosong agar aman dipakai
+  return { ...api, items: api.data ?? [] };
 }

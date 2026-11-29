@@ -8,3 +8,10 @@ export function formatTanggal(iso) {
   const [tahun, bulan, hari] = iso.split('-');
   return `${Number(hari)} ${BULAN[Number(bulan) - 1]} ${tahun}`;
 }
+ 
+// Baru (Pertemuan 7): objek Date menjadi jam, misalnya '09.05'
+export function formatJam(date) {
+  const jam = String(date.getHours()).padStart(2, '0');
+  const menit = String(date.getMinutes()).padStart(2, '0');
+  return `${jam}.${menit}`;
+}
