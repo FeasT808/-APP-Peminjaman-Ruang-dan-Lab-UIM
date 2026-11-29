@@ -4,6 +4,9 @@
  
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import AppButton from '../components/AppButton';
+import SkeletonCard from '../components/SkeletonCard';
+import StateMessage from '../components/StateMessage';
+import ErrorBanner from '../components/ErrorBanner';
 import AppBadge from '../components/AppBadge';
 import AppCard from '../components/AppCard';
 import { useState } from 'react';
@@ -156,6 +159,28 @@ export default function UIKitScreen({ onBack }) {
       </Section>
       <Section title="7. Input">
         <InputShowcase />
+      </Section>
+      <Section title="8. Status Data">
+        <SkeletonCard />
+        <AppCard>
+          <StateMessage
+            icon="inbox"
+            title="Belum ada data"
+            message="Tarik layar ke bawah untuk memeriksa lagi."
+          />
+        </AppCard>
+        <AppCard>
+          <StateMessage
+            tone="danger"
+            icon="wifi"
+            title="Gagal memuat data"
+            message="Tidak dapat terhubung ke server."
+            actionTitle="Coba Lagi"
+            actionIcon="rotate-right"
+            onAction={() => console.log('Coba Lagi ditekan')}
+          />
+        </AppCard>
+        <ErrorBanner message="Gagal memperbarui. Data lama ditampilkan." />
       </Section>
     </ScrollView>
   );
