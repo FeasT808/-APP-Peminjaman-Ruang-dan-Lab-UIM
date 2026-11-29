@@ -23,9 +23,12 @@ import ErrorBanner from '../components/ErrorBanner';
 import SettingSwitch from '../components/SettingSwitch';
 import { SIZES, SPACING, TYPOGRAPHY } from '../constants/theme';
 import { useTheme } from '../contexts/ThemeContext';
+import { formatJam } from '../utils/format';
+import { useSession } from '../contexts/SessionContext';
 
 // Data global dari Context: tidak perlu dikirim lewat props App.js
 const { colors, isDark, toggleTheme } = useTheme();
+const { user, logout } = useSession();
 const styles = useMemo(() => makeStyles(colors), [colors]);
 
  
@@ -65,15 +68,14 @@ export default function ProfileScreen({
       segera(item.label);
     }
   };
- 
-  // Simulasi proses keluar akun selama 1,5 detik
-  const keluar = () => {
+
+  // Keluar sungguhan melalui SessionContext. Setelah sesi dihapus,
+  // App.js otomatis menampilkan LoginScreen.
+  const keluar = async () => {
     setLoggingOut(true);
-    setTimeout(() => {
-      setLoggingOut(false);
-      Alert.alert('Keluar', 'Anda berhasil keluar (simulasi).');
-    }, 1500);
+    await logout();
   };
+
  
   if (status === 'loading') {
     return (
@@ -122,6 +124,11 @@ export default function ProfileScreen({
           accessibilityLabel="Pengaturan"
           onPress={() => segera('Pengaturan')}
         />
+      <Text style={styles.sessionInfo}>
+        Masuk sebagai {user.name} sejak pukul{' '}
+        {formatJam(new Date(user.loginAt))}
+      </Text>
+
       </View>
  
       {/* Refresh gagal: data lama tetap tampil dengan peringatan */}
@@ -248,4 +255,10 @@ const makeStyles = (colors) =>
     color: COLORS.muted,
     textAlign: 'center',
   },
+  sessionInfo: {
+    ...TYPOGRAPHY.caption,
+    color: colors.muted,
+    marginTop: -SPACING.sm,
+  },
+
 });

@@ -12,12 +12,16 @@ import StateMessage from '../components/StateMessage';
 import useAnnouncements from '../hooks/useAnnouncements';
 import { formatJam } from '../utils/format';
 import { COLORS, SPACING, TYPOGRAPHY } from '../constants/theme';
+import { useTheme } from '../contexts/ThemeContext';
+import { useSession } from '../contexts/SessionContext';
  
 export default function AnnouncementScreen({ onBack }) {
   const { items, status, error, refreshing, updatedAt, reload, refresh } =
     useAnnouncements();
   // Refresh gagal: data lama tetap tampil, pesan muncul di bagian atas
   const refreshError = status === 'success' ? error : null;
+  const { colors } = useTheme();
+  const { user } = useSession();
  
   const header = (
     <View style={styles.header}>
@@ -30,6 +34,7 @@ export default function AnnouncementScreen({ onBack }) {
           onPress={onBack}
         />
         <Text style={styles.title}>Pengumuman</Text>
+        <Text style={styles.greeting}>Halo, {user.name}!</Text>
       </View>
       {updatedAt ? (
         <Text style={styles.muted}>
@@ -119,5 +124,9 @@ const styles = StyleSheet.create({
   muted: {
     ...TYPOGRAPHY.label,
     color: COLORS.muted,
+  },
+  greeting: {
+    ...TYPOGRAPHY.body,
+    color: colors.text,
   },
 });
