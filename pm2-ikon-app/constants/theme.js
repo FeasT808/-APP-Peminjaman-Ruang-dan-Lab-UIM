@@ -1,9 +1,12 @@
 // constants/theme.js
 // Design tokens: satu sumber nilai warna, tipografi, spacing,
 // radius, dan bayangan untuk seluruh komponen aplikasi.
- 
+
 // 1. Warna
-export const COLORS = {
+// Baru (Pertemuan 9): dua palet, terang dan gelap. Nama token sama,
+// hanya nilainya yang berbeda, sehingga komponen cukup memakai
+// colors.primary, colors.card, dan seterusnya dari ThemeContext.
+export const LIGHT_COLORS = {
   primary: '#2F6FED',
   primaryLight: '#EAF1FE',
   dark: '#12203D',
@@ -20,6 +23,28 @@ export const COLORS = {
   warning: '#9A5B00',
   warningLight: '#FFF4E0',
 };
+ 
+export const DARK_COLORS = {
+  primary: '#4A7FF0',
+  primaryLight: '#1E2E52',
+  dark: '#EEF2FA',
+  text: '#C5CEDF',
+  muted: '#8C97AE',
+  background: '#0E1525',
+  card: '#172036',
+  white: '#FFFFFF',
+  border: '#2A3550',
+  danger: '#F26B6B',
+  dangerLight: '#3B1E26',
+  success: '#4BC08A',
+  successLight: '#15302A',
+  warning: '#F2B14C',
+  warningLight: '#3A2C14',
+};
+ 
+// Token lama tetap ada agar file yang belum diubah tidak rusak.
+// Nilainya sama dengan palet terang.
+export const COLORS = LIGHT_COLORS;
  
 // 2. Tipografi (skala ukuran huruf)
 export const TYPOGRAPHY = {

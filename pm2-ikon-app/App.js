@@ -1,69 +1,27 @@
 // App.js
-// Titik awal aplikasi: menyimpan data profil dari REST API dan memilih
-// layar yang tampil (sementara, sebelum memakai pustaka navigasi).
+// Pertemuan 9 (tahap 2): memasang ThemeProvider di paling luar,
+// sehingga semua layar di dalamnya dapat membaca tema.
  
-import { useState } from 'react';
-import { Alert } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
-import ProfileScreen from './screens/ProfileScreen';
-import EditProfileScreen from './screens/EditProfileScreen';
-import UIKitScreen from './screens/UIKitScreen';
-import AnnouncementScreen from './screens/AnnouncementScreen';
-import useProfile from './hooks/useProfile';
+import { ThemeProvider, useTheme } from './contexts/ThemeContext';
+import MainApp from './navigation/MainApp';
  
 export default function App() {
-  const {
-    profile,
-    status,
-    error,
-    refreshing,
-    reload,
-    refresh,
-    saveProfile,
-  } = useProfile();
-  // Layar yang tampil: 'profile', 'edit', 'uikit', atau 'pengumuman'
-  const [screen, setScreen] = useState('profile');
- 
-  const kembali = () => setScreen('profile');
- 
-  // Menunggu server selesai menyimpan data (Pertemuan 6)
-  const simpanProfil = async (data) => {
-    await saveProfile(data);
-    setScreen('profile');
-    Alert.alert('Berhasil', 'Profil tersimpan di server.');
-  };
- 
-  let content = (
-    <ProfileScreen
-      profile={profile}
-      status={status}
-      error={error}
-      refreshing={refreshing}
-      onRetry={reload}
-      onRefresh={refresh}
-      onEditProfile={() => setScreen('edit')}
-      onOpenUIKit={() => setScreen('uikit')}
-      onOpenAnnouncements={() => setScreen('pengumuman')}
-    />
+  return (
+    <ThemeProvider>
+      <Root />
+    </ThemeProvider>
   );
-  if (screen === 'edit') {
-    content = (
-      <EditProfileScreen
-        profile={profile}
-        onCancel={kembali}
-        onSave={simpanProfil}
-      />
-    );
-  } else if (screen === 'uikit') {
-    content = <UIKitScreen onBack={kembali} />;
-  } else if (screen === 'pengumuman') {
-    content = <AnnouncementScreen onBack={kembali} />;
-  }
+}
+ 
+// Root berada DI DALAM ThemeProvider, sehingga boleh memakai useTheme
+function Root() {
+  const { isDark } = useTheme();
  
   return (
     <>
-      {content}
-      <StatusBar style="dark" />
+      <MainApp />
+      <StatusBar style={isDark ? 'light' : 'dark'} />
     </>
   );
 }
