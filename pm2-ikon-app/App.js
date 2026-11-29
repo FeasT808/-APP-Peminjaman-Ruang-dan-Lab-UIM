@@ -12,13 +12,21 @@ import AnnouncementScreen from './screens/AnnouncementScreen';
 import useProfile from './hooks/useProfile';
  
 export default function App() {
-  const { profile, loading, error, saveProfile } = useProfile();
+  const {
+    profile,
+    status,
+    error,
+    refreshing,
+    reload,
+    refresh,
+    saveProfile,
+  } = useProfile();
   // Layar yang tampil: 'profile', 'edit', 'uikit', atau 'pengumuman'
   const [screen, setScreen] = useState('profile');
  
   const kembali = () => setScreen('profile');
  
-  // Baru (Pertemuan 6): menunggu server selesai menyimpan data
+  // Menunggu server selesai menyimpan data (Pertemuan 6)
   const simpanProfil = async (data) => {
     await saveProfile(data);
     setScreen('profile');
@@ -28,8 +36,11 @@ export default function App() {
   let content = (
     <ProfileScreen
       profile={profile}
-      loading={loading}
+      status={status}
       error={error}
+      refreshing={refreshing}
+      onRetry={reload}
+      onRefresh={refresh}
       onEditProfile={() => setScreen('edit')}
       onOpenUIKit={() => setScreen('uikit')}
       onOpenAnnouncements={() => setScreen('pengumuman')}

@@ -1,11 +1,13 @@
 // screens/ProfileScreen.js
 // Container component: menyusun halaman profil dari komponen UI kit
 // dan menangani aksi tombol. Data profil diterima dari App.js.
+// Pertemuan 7: tampilan error dengan coba lagi dan pull-to-refresh.
  
 import { useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
+  RefreshControl,
   ScrollView,
   StyleSheet,
   Text,
@@ -16,6 +18,8 @@ import ProfileCard from '../components/ProfileCard';
 import MenuItem from '../components/MenuItem';
 import AppButton from '../components/AppButton';
 import AppCard from '../components/AppCard';
+import StateMessage from '../components/StateMessage';
+import ErrorBanner from '../components/ErrorBanner';
 import { COLORS, SIZES, SPACING, TYPOGRAPHY } from '../constants/theme';
  
 const MENU = [
@@ -30,8 +34,11 @@ const SOSMED = ['github', 'instagram', 'whatsapp', 'linkedin'];
  
 export default function ProfileScreen({
   profile,
-  loading,
+  status,
   error,
+  refreshing,
+  onRetry,
+  onRefresh,
   onEditProfile,
   onOpenUIKit,
   onOpenAnnouncements,
@@ -61,7 +68,7 @@ export default function ProfileScreen({
     }, 1500);
   };
  
-  if (loading) {
+  if (status === 'loading') {
     return (
       <View style={styles.center}>
         <ActivityIndicator size="large" color={COLORS.primary} />
@@ -70,14 +77,18 @@ export default function ProfileScreen({
     );
   }
  
-  // Penanganan error sederhana (dilengkapi pada Pertemuan 7)
-  if (error) {
+  if (status === 'error') {
     return (
       <View style={styles.center}>
-        <Text style={styles.error}>Gagal memuat profil: {error}</Text>
-        <Text style={styles.muted}>
-          Periksa json-server dan API_URL di constants/api.js
-        </Text>
+        <StateMessage
+          tone="danger"
+          icon="wifi"
+          title="Gagal memuat profil"
+          message={error}
+          actionTitle="Coba Lagi"
+          actionIcon="rotate-right"
+          onAction={onRetry}
+        />
       </View>
     );
   }
@@ -86,6 +97,14 @@ export default function ProfileScreen({
     <ScrollView
       style={styles.screen}
       contentContainerStyle={styles.content}
+      refreshControl={
+        <RefreshControl
+          refreshing={refreshing}
+          onRefresh={onRefresh}
+          colors={[COLORS.primary]}
+          tintColor={COLORS.primary}
+        />
+      }
     >
       <View style={styles.titleRow}>
         <Text style={styles.title}>Profil Saya</Text>
@@ -97,6 +116,9 @@ export default function ProfileScreen({
           onPress={() => segera('Pengaturan')}
         />
       </View>
+ 
+      {/* Refresh gagal: data lama tetap tampil dengan peringatan */}
+      <ErrorBanner message={error} />
  
       <ProfileCard
         name={profile.name}
@@ -208,11 +230,6 @@ const styles = StyleSheet.create({
   muted: {
     ...TYPOGRAPHY.body,
     color: COLORS.muted,
-    textAlign: 'center',
-  },
-  error: {
-    ...TYPOGRAPHY.body,
-    color: COLORS.danger,
     textAlign: 'center',
   },
 });

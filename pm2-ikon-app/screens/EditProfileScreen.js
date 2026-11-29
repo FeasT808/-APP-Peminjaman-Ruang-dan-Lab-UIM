@@ -10,6 +10,7 @@ import AppCard from '../components/AppCard';
 import AppInput from '../components/AppInput';
 import AppBadge from '../components/AppBadge';
 import { isFormValid, validateProfile } from '../utils/validators';
+import { getErrorMessage } from '../utils/errorMessage';
 import { COLORS, SPACING, TYPOGRAPHY } from '../constants/theme';
  
 const SEMUA_DISENTUH = {
@@ -60,7 +61,7 @@ export default function EditProfileScreen({ profile, onCancel, onSave }) {
         phone: form.phone,
       });
     } catch (err) {
-      Alert.alert('Gagal menyimpan', err.message);
+      Alert.alert('Gagal menyimpan', getErrorMessage(err));
       setSaving(false);
     }
   };

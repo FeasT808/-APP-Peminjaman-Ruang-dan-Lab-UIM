@@ -1,34 +1,18 @@
 // hooks/useProfile.js
-// Custom hook: mengambil dan menyimpan data profil melalui REST API.
+// Custom hook: data profil dari REST API. Pertemuan 7: memakai
+// useApi sehingga otomatis mendukung loading, error, dan refresh.
  
-import { useEffect, useState } from 'react';
+import useApi from './useApi';
 import { getProfile, updateProfile } from '../services/api';
  
 export default function useProfile() {
-  const [profile, setProfile] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
- 
-  useEffect(() => {
-    // Fungsi async dibuat di dalam useEffect, lalu langsung dipanggil
-    const muatProfil = async () => {
-      try {
-        const data = await getProfile();
-        setProfile(data);
-      } catch (err) {
-        setError(err.message);
-      } finally {
-        setLoading(false);
-      }
-    };
-    muatProfil();
-  }, []);
+  const api = useApi(getProfile);
  
   // Mengirim data baru ke server, lalu menyimpan balasan server
   const saveProfile = async (data) => {
     const updated = await updateProfile(data);
-    setProfile(updated);
+    api.setData(updated);
   };
  
-  return { profile, loading, error, saveProfile };
+  return { ...api, profile: api.data, saveProfile };
 }
