@@ -6,6 +6,7 @@
 import { useMemo } from 'react';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
 import AgendaItem from '../components/AgendaItem';
+import AppButton from '../components/AppButton';
 import ErrorBanner from '../components/ErrorBanner';
 import FadeInView from '../components/FadeInView';
 import SkeletonCard from '../components/SkeletonCard';
@@ -26,6 +27,11 @@ export default function AgendaScreen({ navigation }) {
 
   const header = (
     <View style={styles.header}>
+      <AppButton
+        title="Tambah Agenda"
+        icon="plus"
+        onPress={() => navigation.navigate('TambahAgenda')}
+      />
       {updatedAt ? (
         <Text style={styles.muted}>
           {items.length} agenda, diperbarui pukul {formatJam(updatedAt)}

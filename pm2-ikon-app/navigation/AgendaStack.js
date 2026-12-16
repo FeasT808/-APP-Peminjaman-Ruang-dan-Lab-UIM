@@ -4,6 +4,7 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import AgendaScreen from '../screens/AgendaScreen';
 import AgendaDetailScreen from '../screens/AgendaDetailScreen';
+import AgendaFormScreen from '../screens/AgendaFormScreen';
 import { stackScreenOptions } from './screenOptions';
 
 const Stack = createNativeStackNavigator();
@@ -23,6 +24,11 @@ export default function AgendaStack() {
           title: 'Detail Agenda',
           animation: 'fade_from_bottom',
         }}
+      />
+      <Stack.Screen
+        name="TambahAgenda"
+        component={AgendaFormScreen}
+        options={{ title: 'Tambah Agenda' }}
       />
     </Stack.Navigator>
   );
