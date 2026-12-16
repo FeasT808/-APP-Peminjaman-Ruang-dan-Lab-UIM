@@ -27,3 +27,18 @@
 | Server | useApi | daftar pengumuman, daftar agenda |
 | Global | Context | tema, sesi, profil, agenda |
 | Persisten | AsyncStorage | sesi, tema, favorit agenda |
+
+## Pengujian dan konfigurasi
+
+| Bagian | Berkas | Tugas |
+|---|---|---|
+| Tes unit | folder __tests__ | Logika murni dan layanan API tanpa server |
+| Alamat API | .env dan eas.json | Alamat per lingkungan tanpa ubah kode |
+| Izin HTTP | app.config.js | HTTP tanpa enkripsi hanya di profil preview |
+| Profil build | eas.json | preview menghasilkan APK, production AAB |
+
+## Aturan tambahan (Pertemuan 14)
+
+6. Fungsi yang dikirim ke komponen memo dibuat stabil dengan useCallback.
+7. Setiap fungsi di utils/ dan services/ memiliki tes unit.
+8. File .env tidak masuk Git, nilai build ditulis di eas.json.
