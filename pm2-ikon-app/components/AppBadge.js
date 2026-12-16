@@ -2,18 +2,20 @@
 // Presentational component: label kecil berbentuk kapsul untuk
 // menandai status, kategori, atau jumlah.
  
+import { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import FaSolid from '@react-native-vector-icons/fontawesome-free-solid';
-import { COLORS, RADIUS, SPACING } from '../constants/theme';
+import { RADIUS, SPACING } from '../constants/theme';
+import { useTheme } from '../contexts/ThemeContext';
  
 // Pasangan warna latar (bg) dan warna teks (text) setiap variant
-const VARIANTS = {
-  neutral: { bg: COLORS.border, text: COLORS.text },
-  primary: { bg: COLORS.primaryLight, text: COLORS.primary },
-  success: { bg: COLORS.successLight, text: COLORS.success },
-  warning: { bg: COLORS.warningLight, text: COLORS.warning },
-  danger: { bg: COLORS.dangerLight, text: COLORS.danger },
-};
+const makeVariants = (colors) => ({
+  neutral: { bg: colors.border, text: colors.text },
+  primary: { bg: colors.primaryLight, text: colors.primary },
+  success: { bg: colors.successLight, text: colors.success },
+  warning: { bg: colors.warningLight, text: colors.warning },
+  danger: { bg: colors.dangerLight, text: colors.danger },
+});
  
 const BADGE_SIZES = {
   sm: { paddingV: 2, paddingH: SPACING.sm, fontSize: 11, icon: 10 },
@@ -28,12 +30,14 @@ export default function AppBadge({
   solid = false,
   style,
 }) {
-  const v = VARIANTS[variant] ?? VARIANTS.neutral;
+  const { colors } = useTheme();
+  const variants = useMemo(() => makeVariants(colors), [colors]);
+  const v = variants[variant] ?? variants.neutral;
   const s = BADGE_SIZES[size] ?? BADGE_SIZES.md;
  
   // solid: latar berwarna penuh dan teks putih
   const bg = solid ? v.text : v.bg;
-  const fg = solid ? COLORS.white : v.text;
+  const fg = solid ? colors.white : v.text;
  
   return (
     <View

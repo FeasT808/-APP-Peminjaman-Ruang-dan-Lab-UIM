@@ -2,15 +2,17 @@
 // Presentational component: pesan kondisi kosong (empty) atau error
 // lengkap dengan ikon, judul, keterangan, dan tombol aksi.
  
+import { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import IconCircle from './IconCircle';
 import AppButton from './AppButton';
-import { COLORS, SPACING, TYPOGRAPHY } from '../constants/theme';
+import { SPACING, TYPOGRAPHY } from '../constants/theme';
+import { useTheme } from '../contexts/ThemeContext';
  
-const TONES = {
-  neutral: { fg: COLORS.primary, bg: COLORS.primaryLight },
-  danger: { fg: COLORS.danger, bg: COLORS.dangerLight },
-};
+const makeTones = (colors) => ({
+  neutral: { fg: colors.primary, bg: colors.primaryLight },
+  danger: { fg: colors.danger, bg: colors.dangerLight },
+});
  
 export default function StateMessage({
   icon = 'circle-info',
@@ -21,7 +23,9 @@ export default function StateMessage({
   actionIcon,
   onAction,
 }) {
-  const t = TONES[tone] ?? TONES.neutral;
+  const { colors } = useTheme();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
+  const t = makeTones(colors)[tone] ?? makeTones(colors).neutral;
  
   return (
     <View style={styles.wrapper}>
@@ -47,7 +51,8 @@ export default function StateMessage({
   );
 }
  
-const styles = StyleSheet.create({
+const makeStyles = (colors) =>
+  StyleSheet.create({
   wrapper: {
     alignItems: 'center',
     gap: SPACING.md,
@@ -56,12 +61,12 @@ const styles = StyleSheet.create({
   },
   title: {
     ...TYPOGRAPHY.heading,
-    color: COLORS.dark,
+    color: colors.dark,
     textAlign: 'center',
   },
   message: {
     ...TYPOGRAPHY.body,
-    color: COLORS.muted,
+    color: colors.muted,
     textAlign: 'center',
   },
   button: {

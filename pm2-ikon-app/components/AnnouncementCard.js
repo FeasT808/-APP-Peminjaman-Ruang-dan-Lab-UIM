@@ -2,11 +2,13 @@
 // Presentational component: satu pengumuman, disusun dari AppCard
 // dan AppBadge. Data diterima melalui props dari layar.
  
+import { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import AppCard from './AppCard';
 import AppBadge from './AppBadge';
 import { formatTanggal } from '../utils/format';
-import { COLORS, SPACING, TYPOGRAPHY } from '../constants/theme';
+import { SPACING, TYPOGRAPHY } from '../constants/theme';
+import { useTheme } from '../contexts/ThemeContext';
  
 // Kategori pengumuman menentukan ikon dan warna badge
 const KATEGORI = {
@@ -17,6 +19,8 @@ const KATEGORI = {
 const LAINNYA = { icon: 'bullhorn', variant: 'neutral' };
  
 export default function AnnouncementCard({ item }) {
+  const { colors } = useTheme();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const k = KATEGORI[item.kategori] ?? LAINNYA;
  
   return (
@@ -38,13 +42,14 @@ export default function AnnouncementCard({ item }) {
   );
 }
  
-const styles = StyleSheet.create({
+const makeStyles = (colors) =>
+  StyleSheet.create({
   isi: {
     ...TYPOGRAPHY.body,
-    color: COLORS.text,
+    color: colors.text,
   },
   footer: {
     flexDirection: 'row',
     gap: SPACING.sm,
   },
-});
+  });

@@ -2,12 +2,14 @@
 // Presentational component: kartu profil yang kini disusun dari
 // AppCard, AppBadge, dan design tokens.
  
+import { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import AppCard from './AppCard';
 import AppBadge from './AppBadge';
 import IconCircle from './IconCircle';
 import IconLabel from './IconLabel';
-import { COLORS, SIZES, SPACING, TYPOGRAPHY } from '../constants/theme';
+import { SIZES, SPACING, TYPOGRAPHY } from '../constants/theme';
+import { useTheme } from '../contexts/ThemeContext';
  
 export default function ProfileCard({
   name,
@@ -17,6 +19,9 @@ export default function ProfileCard({
   phone,
   status,
 }) {
+  const { colors } = useTheme();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
+
   return (
     <AppCard variant="elevated">
       <View style={styles.header}>
@@ -44,7 +49,8 @@ export default function ProfileCard({
   );
 }
  
-const styles = StyleSheet.create({
+const makeStyles = (colors) =>
+  StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -56,15 +62,15 @@ const styles = StyleSheet.create({
   },
   name: {
     ...TYPOGRAPHY.heading,
-    color: COLORS.dark,
+    color: colors.dark,
   },
   prodi: {
     ...TYPOGRAPHY.caption,
-    color: COLORS.muted,
+    color: colors.muted,
     marginBottom: SPACING.xs,
   },
   divider: {
     height: 1,
-    backgroundColor: COLORS.border,
+    backgroundColor: colors.border,
   },
 });

@@ -2,10 +2,11 @@
 // Presentational component: kolom isian dengan label, ikon, pesan
 // bantuan atau error, penghitung karakter, dan tombol lihat sandi.
  
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import FaSolid from '@react-native-vector-icons/fontawesome-free-solid';
-import { COLORS, RADIUS, SPACING, TYPOGRAPHY } from '../constants/theme';
+import { RADIUS, SPACING, TYPOGRAPHY } from '../constants/theme';
+import { useTheme } from '../contexts/ThemeContext';
  
 export default function AppInput({
   label,
@@ -21,17 +22,19 @@ export default function AppInput({
   style,
   ...rest
 }) {
+  const { colors } = useTheme();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const [focused, setFocused] = useState(false);
   const [hidden, setHidden] = useState(true);
  
   // Warna garis tepi dan ikon: error > fokus > normal
-  let accent = COLORS.border;
+  let accent = colors.border;
   if (error) {
-    accent = COLORS.danger;
+    accent = colors.danger;
   } else if (focused) {
-    accent = COLORS.primary;
+    accent = colors.primary;
   }
-  const iconColor = accent === COLORS.border ? COLORS.muted : accent;
+  const iconColor = accent === colors.border ? colors.muted : accent;
  
   const handleBlur = (event) => {
     setFocused(false);
@@ -62,7 +65,7 @@ export default function AppInput({
           editable={editable}
           maxLength={maxLength}
           secureTextEntry={secureTextEntry ? hidden : false}
-          placeholderTextColor={COLORS.muted}
+          placeholderTextColor={colors.muted}
           accessibilityLabel={label}
           {...rest}
         />
@@ -78,7 +81,7 @@ export default function AppInput({
             <FaSolid
               name={hidden ? 'eye' : 'eye-slash'}
               size={16}
-              color={COLORS.muted}
+              color={colors.muted}
             />
           </Pressable>
         ) : null}
@@ -91,7 +94,7 @@ export default function AppInput({
               <FaSolid
                 name="circle-exclamation"
                 size={12}
-                color={COLORS.danger}
+                color={colors.danger}
               />
               <Text style={styles.error}>{error}</Text>
             </View>
@@ -109,13 +112,14 @@ export default function AppInput({
   );
 }
  
-const styles = StyleSheet.create({
+const makeStyles = (colors) =>
+  StyleSheet.create({
   wrapper: {
     gap: SPACING.xs,
   },
   label: {
     ...TYPOGRAPHY.label,
-    color: COLORS.dark,
+    color: colors.dark,
   },
   field: {
     flexDirection: 'row',
@@ -125,17 +129,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACING.md,
     borderWidth: 1.5,
     borderRadius: RADIUS.md,
-    backgroundColor: COLORS.card,
+    backgroundColor: colors.card,
   },
   fieldDisabled: {
-    backgroundColor: COLORS.background,
+    backgroundColor: colors.background,
     opacity: 0.7,
   },
   input: {
     flex: 1,
     height: '100%',
     fontSize: TYPOGRAPHY.body.fontSize,
-    color: COLORS.dark,
+    color: colors.dark,
   },
   footer: {
     flexDirection: 'row',
@@ -150,10 +154,10 @@ const styles = StyleSheet.create({
   },
   error: {
     ...TYPOGRAPHY.caption,
-    color: COLORS.danger,
+    color: colors.danger,
   },
   helper: {
     ...TYPOGRAPHY.caption,
-    color: COLORS.muted,
+    color: colors.muted,
   },
 });
