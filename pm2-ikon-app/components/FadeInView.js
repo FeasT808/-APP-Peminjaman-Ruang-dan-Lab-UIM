@@ -1,24 +1,39 @@
 // components/FadeInView.js
-// Pembungkus animasi: isi muncul perlahan (fade-in) saat pertama kali
-// ditampilkan. Dipakai untuk kartu pengumuman.
+// Pembungkus animasi: isi muncul perlahan (fade-in) sambil bergeser
+// naik. Prop delay membuat kartu muncul bergantian (stagger).
 
 import { useEffect, useRef } from 'react';
 import { Animated } from 'react-native';
 
-export default function FadeInView({ duration = 400, style, children }) {
-  // Animated.Value disimpan di useRef agar tidak dibuat ulang
-  // setiap render. Nilai awal 0 berarti transparan penuh.
-  const opacity = useRef(new Animated.Value(0)).current;
+export default function FadeInView({
+  duration = 400,
+  delay = 0,
+  style,
+  children,
+}) {
+  // Satu nilai progres 0 sampai 1 mengendalikan dua efek sekaligus
+  const progress = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
-    Animated.timing(opacity, {
+    Animated.timing(progress, {
       toValue: 1,
       duration,
+      delay,
       useNativeDriver: true,
     }).start();
-  }, [opacity, duration]);
+  }, [progress, duration, delay]);
+
+  // interpolate: progres 0 sampai 1 diubah menjadi 24 sampai 0 piksel
+  const translateY = progress.interpolate({
+    inputRange: [0, 1],
+    outputRange: [24, 0],
+  });
 
   return (
-    <Animated.View style={[style, { opacity }]}>{children}</Animated.View>
+    <Animated.View
+      style={[style, { opacity: progress, transform: [{ translateY }] }]}
+    >
+      {children}
+    </Animated.View>
   );
 }

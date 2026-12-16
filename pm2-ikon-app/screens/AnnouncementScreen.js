@@ -77,8 +77,9 @@ export default function AnnouncementScreen({ navigation }) {
       contentContainerStyle={styles.content}
       data={items}
       keyExtractor={(item) => item.id}
-      renderItem={({ item }) => (
-        <FadeInView>
+      renderItem={({ item, index }) => (
+        // Maksimal 6 kartu pertama bergantian, sisanya tanpa jeda
+        <FadeInView delay={Math.min(index, 6) * 80}>
           <AnnouncementCard
             item={item}
             onPress={() => navigation.navigate('Detail', { item })}
