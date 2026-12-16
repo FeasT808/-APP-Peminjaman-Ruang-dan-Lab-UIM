@@ -15,7 +15,8 @@ import { SPACING, TYPOGRAPHY } from '../constants/theme';
 import { useTheme } from '../contexts/ThemeContext';
 import { useSession } from '../contexts/SessionContext';
  
-export default function AnnouncementScreen() {
+// navigation dipakai untuk membuka layar Detail
+export default function AnnouncementScreen({ navigation }) {
   const { items, status, error, refreshing, updatedAt, reload, refresh } =
     useAnnouncements();
   // Refresh gagal: data lama tetap tampil, pesan muncul di bagian atas
@@ -75,7 +76,12 @@ export default function AnnouncementScreen() {
       contentContainerStyle={styles.content}
       data={items}
       keyExtractor={(item) => item.id}
-      renderItem={({ item }) => <AnnouncementCard item={item} />}
+      renderItem={({ item }) => (
+        <AnnouncementCard
+          item={item}
+          onPress={() => navigation.navigate('Detail', { item })}
+        />
+      )}
       ListHeaderComponent={header}
       ListEmptyComponent={
         <StateMessage

@@ -10,6 +10,7 @@ import ProfileScreen from '../screens/ProfileScreen';
 import EditProfileScreen from '../screens/EditProfileScreen';
 import UIKitScreen from '../screens/UIKitScreen';
 import AnnouncementScreen from '../screens/AnnouncementScreen';
+import AnnouncementDetailScreen from '../screens/AnnouncementDetailScreen';
 import { ProfileProvider } from '../contexts/ProfileContext';
 import { useTheme } from '../contexts/ThemeContext';
 import { makeNavigationTheme } from './navigationTheme';
@@ -39,6 +40,14 @@ export default function MainApp() {
             options={{ title: 'Edit Profil' }}
           />
           <Stack.Screen name="Pengumuman" component={AnnouncementScreen} />
+          <Stack.Screen
+            name="Detail"
+            component={AnnouncementDetailScreen}
+            // options sebagai fungsi: judul header mengikuti params
+            options={({ route }) => ({
+              title: route.params.item.kategori,
+            })}
+          />
           <Stack.Screen
             name="Katalog"
             component={UIKitScreen}
