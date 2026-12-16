@@ -5,6 +5,7 @@
  
 import { StyleSheet, View } from 'react-native';
 import AppCard from './AppCard';
+import PulseView from './PulseView';
 import { RADIUS, SPACING } from '../constants/theme';
 import { useTheme } from '../contexts/ThemeContext';
  
@@ -26,18 +27,22 @@ export default function SkeletonCard() {
   const { colors } = useTheme();
  
   return (
-    <AppCard>
-      <View style={styles.header}>
-        <View style={[styles.circle, { backgroundColor: colors.border }]} />
-        <View style={styles.headerText}>
-          <Bar width="70%" height={16} />
-          <Bar width="35%" />
+    <PulseView>
+      <AppCard>
+        <View style={styles.header}>
+          <View
+            style={[styles.circle, { backgroundColor: colors.border }]}
+          />
+          <View style={styles.headerText}>
+            <Bar width="70%" height={16} />
+            <Bar width="35%" />
+          </View>
         </View>
-      </View>
-      <Bar width="100%" />
-      <Bar width="85%" />
-      <Bar width={72} height={18} />
-    </AppCard>
+        <Bar width="100%" />
+        <Bar width="85%" />
+        <Bar width={72} height={18} />
+      </AppCard>
+    </PulseView>
   );
 }
  
