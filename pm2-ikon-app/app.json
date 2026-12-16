@@ -1,15 +1,18 @@
 {
   "expo": {
-    "name": "pm2-ikon-app",
-    "slug": "pm2-ikon-app",
-    "version": "1.0.0",
+    "name": "Kampus Mobile",
+    "slug": "kampus-mobile",
+    "version": "0.1.0",
+    "description": "Aplikasi informasi kampus: pengumuman dan agenda.",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "id.ac.mahardika.kampusmobile"
     },
     "android": {
+      "package": "id.ac.mahardika.kampusmobile",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#ffffff"
