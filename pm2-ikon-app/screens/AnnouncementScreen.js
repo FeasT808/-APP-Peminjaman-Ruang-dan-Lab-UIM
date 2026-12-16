@@ -3,7 +3,7 @@
 // kondisi tampilan (loading, error, kosong, berhasil) dan
 // pull-to-refresh.
  
-import { useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
 import AnnouncementCard from '../components/AnnouncementCard';
 import ErrorBanner from '../components/ErrorBanner';
@@ -20,6 +20,21 @@ import { useSession } from '../contexts/SessionContext';
 export default function AnnouncementScreen({ navigation }) {
   const { items, status, error, refreshing, updatedAt, reload, refresh } =
     useAnnouncements();
+
+  // Pertemuan 14: fungsi stabil agar memo pada kartu efektif
+  const bukaDetail = useCallback(
+    (item) => navigation.navigate('Detail', { item }),
+    [navigation],
+  );
+  const renderItem = useCallback(
+    ({ item, index }) => (
+      // Maksimal 6 kartu pertama bergantian, sisanya tanpa jeda
+      <FadeInView delay={Math.min(index, 6) * 80}>
+        <AnnouncementCard item={item} onPress={bukaDetail} />
+      </FadeInView>
+    ),
+    [bukaDetail],
+  );
   // Refresh gagal: data lama tetap tampil, pesan muncul di bagian atas
   const refreshError = status === 'success' ? error : null;
   const { colors } = useTheme();
@@ -77,15 +92,7 @@ export default function AnnouncementScreen({ navigation }) {
       contentContainerStyle={styles.content}
       data={items}
       keyExtractor={(item) => item.id}
-      renderItem={({ item, index }) => (
-        // Maksimal 6 kartu pertama bergantian, sisanya tanpa jeda
-        <FadeInView delay={Math.min(index, 6) * 80}>
-          <AnnouncementCard
-            item={item}
-            onPress={() => navigation.navigate('Detail', { item })}
-          />
-        </FadeInView>
-      )}
+      renderItem={renderItem}
       ListHeaderComponent={header}
       ListEmptyComponent={
         <StateMessage

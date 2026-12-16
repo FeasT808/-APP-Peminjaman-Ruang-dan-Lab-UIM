@@ -1,9 +1,10 @@
 // components/AnnouncementCard.js
 // Presentational component: satu pengumuman, disusun dari AppCard
 // dan AppBadge. Data diterima melalui props dari layar. Jika diberi
-// onPress, kartu dapat ditekan (membuka halaman detail).
+// onPress, kartu dapat ditekan (membuka halaman detail). Pertemuan 14:
+// onPress menerima objek item, agar layar cukup mengirim satu fungsi.
  
-import { useMemo } from 'react';
+import { memo, useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import AppCard from './AppCard';
 import AppBadge from './AppBadge';
@@ -19,7 +20,7 @@ const KATEGORI = {
 };
 const LAINNYA = { icon: 'bullhorn', variant: 'neutral' };
  
-export default function AnnouncementCard({ item, onPress }) {
+function AnnouncementCard({ item, onPress }) {
   const { colors } = useTheme();
   const styles = useMemo(() => makeStyles(colors), [colors]);
   const k = KATEGORI[item.kategori] ?? LAINNYA;
@@ -29,7 +30,7 @@ export default function AnnouncementCard({ item, onPress }) {
       title={item.judul}
       subtitle={formatTanggal(item.tanggal)}
       icon={k.icon}
-      onPress={onPress}
+      onPress={onPress ? () => onPress(item) : undefined}
       accessibilityLabel={`Buka pengumuman ${item.judul}`}
       right={
         item.penting ? (
@@ -45,6 +46,9 @@ export default function AnnouncementCard({ item, onPress }) {
   );
 }
  
+// memo: kartu tidak digambar ulang jika item dan onPress tidak berubah
+export default memo(AnnouncementCard);
+
 const makeStyles = (colors) =>
   StyleSheet.create({
   isi: {

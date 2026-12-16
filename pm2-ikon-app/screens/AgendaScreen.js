@@ -3,7 +3,7 @@
 // kondisi tampilan (loading, error, kosong, berhasil) dan
 // pull-to-refresh. Polanya sama dengan AnnouncementScreen.
 
-import { useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
 import AgendaItem from '../components/AgendaItem';
 import AppButton from '../components/AppButton';
@@ -24,6 +24,26 @@ export default function AgendaScreen({ navigation }) {
 
   const { items, status, error, refreshing, updatedAt, reload, refresh } =
     useAgendaData();
+
+  // Fungsi dibuat sekali dengan useCallback agar props AgendaItem tidak
+  // berubah pada setiap render, dan memo dapat melewati baris yang sama
+  const bukaDetail = useCallback(
+    (agenda) => navigation.navigate('DetailAgenda', { agenda }),
+    [navigation],
+  );
+  const renderItem = useCallback(
+    ({ item, index }) => (
+      <FadeInView delay={Math.min(index, 6) * 80}>
+        <AgendaItem
+          agenda={item}
+          favorit={isFavorit(item.id)}
+          onToggleFavorit={toggleFavorit}
+          onPress={bukaDetail}
+        />
+      </FadeInView>
+    ),
+    [isFavorit, toggleFavorit, bukaDetail],
+  );
   // Refresh gagal: data lama tetap tampil, pesan muncul di atas
   const refreshError = status === 'success' ? error : null;
 
@@ -80,18 +100,7 @@ export default function AgendaScreen({ navigation }) {
       contentContainerStyle={styles.content}
       data={items}
       keyExtractor={(item) => item.id}
-      renderItem={({ item, index }) => (
-        <FadeInView delay={Math.min(index, 6) * 80}>
-          <AgendaItem
-            agenda={item}
-            favorit={isFavorit(item.id)}
-            onToggleFavorit={() => toggleFavorit(item.id)}
-            onPress={() =>
-              navigation.navigate('DetailAgenda', { agenda: item })
-            }
-          />
-        </FadeInView>
-      )}
+      renderItem={renderItem}
       ListHeaderComponent={header}
       ListEmptyComponent={
         <StateMessage
