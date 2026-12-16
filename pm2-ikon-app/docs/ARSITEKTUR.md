@@ -24,6 +24,6 @@
 | Jenis | Tempat | Contoh |
 |---|---|---|
 | Lokal | useState | isi input form |
-| Server | useApi | daftar pengumuman |
-| Global | Context | tema, sesi, profil |
-| Persisten | AsyncStorage | sesi dan tema |
+| Server | useApi | daftar pengumuman, daftar agenda |
+| Global | Context | tema, sesi, profil, agenda |
+| Persisten | AsyncStorage | sesi, tema, favorit agenda |

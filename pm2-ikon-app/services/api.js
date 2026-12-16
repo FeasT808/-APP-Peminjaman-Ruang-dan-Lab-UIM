@@ -58,3 +58,17 @@ export function updateProfile(data) {
 export function getAnnouncements() {
   return request('/announcements?_sort=-tanggal');
 }
+
+// GET /agendas: mengambil daftar agenda, tanggal terdekat di atas
+export function getAgendas() {
+  return request('/agendas?_sort=tanggal');
+}
+
+// POST /agendas: menambah satu agenda, server membalas dengan data
+// lengkap termasuk id yang dibuat server
+export function createAgenda(data) {
+  return request('/agendas', {
+    method: 'POST',
+    body: JSON.stringify(data),
+  });
+}

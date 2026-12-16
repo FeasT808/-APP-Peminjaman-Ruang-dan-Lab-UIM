@@ -41,5 +41,52 @@
       "penting": true
     }
   ],
-  "$schema": "./node_modules/json-server/schema.json"
+  "$schema": "./node_modules/json-server/schema.json",
+  "agendas": [
+    {
+      "id": "1",
+      "judul": "Seminar Karier Teknologi",
+      "tanggal": "2026-12-03",
+      "jam": "09.00",
+      "lokasi": "Aula Utama",
+      "penyelenggara": "Himpunan Informatika",
+      "deskripsi": "Seminar tentang peluang karier bidang teknologi bersama praktisi industri."
+    },
+    {
+      "id": "2",
+      "judul": "Workshop React Native",
+      "tanggal": "2026-12-05",
+      "jam": "13.00",
+      "lokasi": "Lab Komputer 2",
+      "penyelenggara": "Prodi Informatika",
+      "deskripsi": "Pelatihan membangun aplikasi mobile dengan Expo."
+    },
+    {
+      "id": "3",
+      "judul": "Lomba Karya Tulis Ilmiah",
+      "tanggal": "2026-12-08",
+      "jam": "08.00",
+      "lokasi": "Ruang Seminar",
+      "penyelenggara": "Bagian Kemahasiswaan",
+      "deskripsi": "Lomba karya tulis ilmiah tingkat program studi untuk semua angkatan."
+    },
+    {
+      "id": "4",
+      "judul": "Bakti Sosial Mahasiswa",
+      "tanggal": "2026-12-12",
+      "jam": "07.30",
+      "lokasi": "Desa Binaan",
+      "penyelenggara": "BEM Fakultas",
+      "deskripsi": "Kegiatan pengabdian masyarakat berupa penyuluhan literasi digital."
+    },
+    {
+      "id": "5",
+      "judul": "Yudisium Semester Ganjil",
+      "tanggal": "2026-12-19",
+      "jam": "10.00",
+      "lokasi": "Aula Utama",
+      "penyelenggara": "Bagian Akademik",
+      "deskripsi": "Pelepasan dan pengumuman kelulusan mahasiswa semester ganjil."
+    }
+  ]
 }
