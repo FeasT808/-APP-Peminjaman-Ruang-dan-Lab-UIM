@@ -1,13 +1,11 @@
 // navigation/MainTabs.js
-// Bottom Tab Navigator: tiga tab utama. Tab Pengumuman dan Profil
-// masing-masing berisi Stack Navigator (kombinasi Tab + Stack).
+// Bottom Tab Navigator. Daftar tab dibaca dari TAB_ROUTES (routes.js),
+// sehingga file ini tidak perlu diubah saat tab baru ditambahkan.
 
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import PengumumanStack from './PengumumanStack';
-import ProfilStack from './ProfilStack';
-import UIKitScreen from '../screens/UIKitScreen';
 import TabIcon from '../components/TabIcon';
 import { headerRightTema } from './screenOptions';
+import { INITIAL_TAB, TAB_ROUTES } from './routes';
 import { useTheme } from '../contexts/ThemeContext';
 
 const Tab = createBottomTabNavigator();
@@ -17,7 +15,7 @@ export default function MainTabs() {
 
   return (
     <Tab.Navigator
-      initialRouteName="PengumumanTab"
+      initialRouteName={INITIAL_TAB}
       screenOptions={{
         // Perpindahan tab: layar lama memudar, layar baru muncul
         animation: 'fade',
@@ -25,35 +23,21 @@ export default function MainTabs() {
         tabBarInactiveTintColor: colors.muted,
       }}
     >
-      <Tab.Screen
-        name="PengumumanTab"
-        component={PengumumanStack}
-        options={{
-          title: 'Pengumuman',
-          // Stack di dalamnya sudah punya header sendiri
-          headerShown: false,
-          tabBarIcon: (props) => <TabIcon name="bullhorn" {...props} />,
-        }}
-      />
-      <Tab.Screen
-        name="Katalog"
-        component={UIKitScreen}
-        options={{
-          title: 'Katalog',
-          headerTitle: 'Katalog UI Kit',
-          headerRight: headerRightTema,
-          tabBarIcon: (props) => <TabIcon name="palette" {...props} />,
-        }}
-      />
-      <Tab.Screen
-        name="ProfilTab"
-        component={ProfilStack}
-        options={{
-          title: 'Profil',
-          headerShown: false,
-          tabBarIcon: (props) => <TabIcon name="user" {...props} />,
-        }}
-      />
+      {TAB_ROUTES.map((route) => (
+        <Tab.Screen
+          key={route.name}
+          name={route.name}
+          component={route.component}
+          options={{
+            title: route.title,
+            headerTitle: route.headerTitle,
+            // Stack di dalam tab sudah punya header sendiri
+            headerShown: !route.hasOwnHeader,
+            headerRight: headerRightTema,
+            tabBarIcon: (props) => <TabIcon name={route.icon} {...props} />,
+          }}
+        />
+      ))}
     </Tab.Navigator>
   );
 }
