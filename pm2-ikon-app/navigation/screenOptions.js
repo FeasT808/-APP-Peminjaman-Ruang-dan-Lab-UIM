@@ -10,6 +10,8 @@ export const headerRightTema = () => <ThemeToggleButton />;
 
 // screenOptions sebagai fungsi: menerima navigation milik layar
 export const stackScreenOptions = ({ navigation }) => ({
+  // Transisi antarlayar: layar baru masuk dari kanan
+  animation: 'slide_from_right',
   headerRight: headerRightTema,
   // Tombol kembali kustom, hanya muncul jika ada layar sebelumnya
   headerLeft: ({ canGoBack }) =>

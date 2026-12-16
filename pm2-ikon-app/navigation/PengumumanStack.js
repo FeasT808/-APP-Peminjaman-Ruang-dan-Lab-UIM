@@ -22,6 +22,8 @@ export default function PengumumanStack() {
         // options sebagai fungsi: judul header mengikuti params
         options={({ route }) => ({
           title: route.params.item.kategori,
+          // Detail naik perlahan dari bawah sambil memudar masuk
+          animation: 'fade_from_bottom',
         })}
       />
     </Stack.Navigator>

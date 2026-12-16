@@ -19,6 +19,8 @@ export default function MainTabs() {
     <Tab.Navigator
       initialRouteName="PengumumanTab"
       screenOptions={{
+        // Perpindahan tab: layar lama memudar, layar baru muncul
+        animation: 'fade',
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.muted,
       }}
