@@ -3,37 +3,30 @@
 // kondisi tampilan (loading, error, kosong, berhasil) dan
 // pull-to-refresh.
  
+import { useMemo } from 'react';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
-import AppButton from '../components/AppButton';
 import AnnouncementCard from '../components/AnnouncementCard';
 import ErrorBanner from '../components/ErrorBanner';
 import SkeletonCard from '../components/SkeletonCard';
 import StateMessage from '../components/StateMessage';
 import useAnnouncements from '../hooks/useAnnouncements';
 import { formatJam } from '../utils/format';
-import { COLORS, SPACING, TYPOGRAPHY } from '../constants/theme';
+import { SPACING, TYPOGRAPHY } from '../constants/theme';
 import { useTheme } from '../contexts/ThemeContext';
 import { useSession } from '../contexts/SessionContext';
  
-export default function AnnouncementScreen({ onBack }) {
+export default function AnnouncementScreen() {
   const { items, status, error, refreshing, updatedAt, reload, refresh } =
     useAnnouncements();
   // Refresh gagal: data lama tetap tampil, pesan muncul di bagian atas
   const refreshError = status === 'success' ? error : null;
   const { colors } = useTheme();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const { user } = useSession();
  
   const header = (
     <View style={styles.header}>
       <View style={styles.titleRow}>
-        <AppButton
-          icon="arrow-left"
-          variant="ghost"
-          size="sm"
-          accessibilityLabel="Kembali"
-          onPress={onBack}
-        />
-        <Text style={styles.title}>Pengumuman</Text>
         <Text style={styles.greeting}>Halo, {user.name}!</Text>
       </View>
       {updatedAt ? (
@@ -97,13 +90,14 @@ export default function AnnouncementScreen({ onBack }) {
   );
 }
  
-const styles = StyleSheet.create({
+const makeStyles = (colors) =>
+  StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: COLORS.background,
+    backgroundColor: colors.background,
   },
   content: {
-    paddingTop: 64,
+    paddingTop: SPACING.lg,
     paddingHorizontal: SPACING.lg,
     paddingBottom: SPACING.xxl,
     gap: SPACING.md,
@@ -117,16 +111,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: SPACING.sm,
   },
-  title: {
-    ...TYPOGRAPHY.title,
-    color: COLORS.dark,
-  },
   muted: {
     ...TYPOGRAPHY.label,
-    color: COLORS.muted,
+    color: colors.muted,
   },
   greeting: {
     ...TYPOGRAPHY.body,
     color: colors.text,
   },
-});
+  });

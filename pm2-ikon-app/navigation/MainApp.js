@@ -7,6 +7,9 @@ import { useMemo } from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import ProfileScreen from '../screens/ProfileScreen';
+import EditProfileScreen from '../screens/EditProfileScreen';
+import UIKitScreen from '../screens/UIKitScreen';
+import AnnouncementScreen from '../screens/AnnouncementScreen';
 import { ProfileProvider } from '../contexts/ProfileContext';
 import { useTheme } from '../contexts/ThemeContext';
 import { makeNavigationTheme } from './navigationTheme';
@@ -29,6 +32,17 @@ export default function MainApp() {
             name="Profil"
             component={ProfileScreen}
             options={{ title: 'Profil Saya' }}
+          />
+          <Stack.Screen
+            name="EditProfil"
+            component={EditProfileScreen}
+            options={{ title: 'Edit Profil' }}
+          />
+          <Stack.Screen name="Pengumuman" component={AnnouncementScreen} />
+          <Stack.Screen
+            name="Katalog"
+            component={UIKitScreen}
+            options={{ title: 'Katalog UI Kit' }}
           />
         </Stack.Navigator>
       </NavigationContainer>

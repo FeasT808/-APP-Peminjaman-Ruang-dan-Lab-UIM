@@ -1,9 +1,10 @@
 // screens/EditProfileScreen.js
 // Container component: form edit profil dengan validasi, disusun
-// dari AppCard, AppInput, AppBadge, dan AppButton. Data dikirim
-// ke server melalui fungsi onSave dari App.js.
+// dari AppCard, AppInput, AppBadge, dan AppButton. Pertemuan 10:
+// data dibaca dan disimpan lewat ProfileContext, lalu layar ditutup
+// dengan navigation.goBack().
  
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 import AppButton from '../components/AppButton';
 import AppCard from '../components/AppCard';
@@ -11,7 +12,9 @@ import AppInput from '../components/AppInput';
 import AppBadge from '../components/AppBadge';
 import { isFormValid, validateProfile } from '../utils/validators';
 import { getErrorMessage } from '../utils/errorMessage';
-import { COLORS, SPACING, TYPOGRAPHY } from '../constants/theme';
+import { SPACING } from '../constants/theme';
+import { useTheme } from '../contexts/ThemeContext';
+import { useProfileData } from '../contexts/ProfileContext';
  
 const SEMUA_DISENTUH = {
   name: true,
@@ -21,7 +24,10 @@ const SEMUA_DISENTUH = {
   password: true,
 };
  
-export default function EditProfileScreen({ profile, onCancel, onSave }) {
+export default function EditProfileScreen({ navigation }) {
+  const { colors } = useTheme();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
+  const { profile, saveProfile } = useProfileData();
   // Isi awal form diambil dari data profil
   const [form, setForm] = useState({
     name: profile.name,
@@ -53,13 +59,15 @@ export default function EditProfileScreen({ profile, onCancel, onSave }) {
     // Kirim data ke server melalui onSave (PUT /profile)
     setSaving(true);
     try {
-      await onSave({
+      await saveProfile({
         ...profile,
         name: form.name.trim(),
         nim: form.nim,
         email: form.email.trim(),
         phone: form.phone,
       });
+      navigation.goBack();
+      Alert.alert('Berhasil', 'Profil tersimpan di server.');
     } catch (err) {
       Alert.alert('Gagal menyimpan', getErrorMessage(err));
       setSaving(false);
@@ -72,17 +80,6 @@ export default function EditProfileScreen({ profile, onCancel, onSave }) {
       contentContainerStyle={styles.content}
       keyboardShouldPersistTaps="handled"
     >
-      <View style={styles.titleRow}>
-        <AppButton
-          icon="arrow-left"
-          variant="ghost"
-          size="sm"
-          accessibilityLabel="Kembali"
-          onPress={onCancel}
-        />
-        <Text style={styles.title}>Edit Profil</Text>
-      </View>
- 
       <AppCard
         title="Data Diri"
         subtitle="Sesuaikan dengan data di KTM"
@@ -167,7 +164,7 @@ export default function EditProfileScreen({ profile, onCancel, onSave }) {
           title="Batal"
           variant="outline"
           style={styles.flex}
-          onPress={onCancel}
+          onPress={() => navigation.goBack()}
         />
         <AppButton
           title={saving ? 'Menyimpan...' : 'Simpan'}
@@ -181,25 +178,17 @@ export default function EditProfileScreen({ profile, onCancel, onSave }) {
   );
 }
  
-const styles = StyleSheet.create({
+const makeStyles = (colors) =>
+  StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: COLORS.background,
+    backgroundColor: colors.background,
   },
   content: {
-    paddingTop: 64,
+    paddingTop: SPACING.lg,
     paddingHorizontal: SPACING.lg,
     paddingBottom: SPACING.xxl,
     gap: SPACING.lg,
-  },
-  titleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: SPACING.sm,
-  },
-  title: {
-    ...TYPOGRAPHY.title,
-    color: COLORS.dark,
   },
   actionRow: {
     flexDirection: 'row',
@@ -208,4 +197,4 @@ const styles = StyleSheet.create({
   flex: {
     flex: 1,
   },
-});
+  });

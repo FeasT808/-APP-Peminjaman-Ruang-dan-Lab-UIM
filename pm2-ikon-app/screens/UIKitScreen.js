@@ -9,10 +9,11 @@ import StateMessage from '../components/StateMessage';
 import ErrorBanner from '../components/ErrorBanner';
 import AppBadge from '../components/AppBadge';
 import AppCard from '../components/AppCard';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import AppInput from '../components/AppInput';
 import { isEmail } from '../utils/validators';
-import { COLORS, RADIUS, SPACING, TYPOGRAPHY } from '../constants/theme';
+import { useTheme } from '../contexts/ThemeContext';
+import { RADIUS, SPACING, TYPOGRAPHY } from '../constants/theme';
  
 const WARNA = [
   'primary',
@@ -30,6 +31,7 @@ const BADGE = ['neutral', 'primary', 'success', 'warning', 'danger'];
  
 // Komponen kecil untuk judul setiap bagian katalog
 function Section({ title, children }) {
+  const styles = useStyles();
   return (
     <View style={styles.section}>
       <Text style={styles.sectionTitle}>{title}</Text>
@@ -38,24 +40,21 @@ function Section({ title, children }) {
   );
 }
  
-export default function UIKitScreen({ onBack }) {
+// Gaya mengikuti tema aktif (Pertemuan 9), dipakai layar dan Section
+function useStyles() {
+  const { colors } = useTheme();
+  return useMemo(() => makeStyles(colors), [colors]);
+}
+
+export default function UIKitScreen() {
+  const { colors } = useTheme();
+  const styles = useStyles();
   return (
     <ScrollView
       style={styles.screen}
       contentContainerStyle={styles.content}
       keyboardShouldPersistTaps="handled"
     >
-      <View style={styles.titleRow}>
-        <AppButton
-          icon="arrow-left"
-          variant="ghost"
-          size="sm"
-          accessibilityLabel="Kembali"
-          onPress={onBack}
-        />
-        <Text style={styles.title}>Katalog UI Kit</Text>
-      </View>
- 
       <Section title="1. Warna">
         <View style={styles.wrap}>
           {WARNA.map((nama) => (
@@ -63,7 +62,7 @@ export default function UIKitScreen({ onBack }) {
               <View
                 style={[
                   styles.swatchColor,
-                  { backgroundColor: COLORS[nama] },
+                  { backgroundColor: colors[nama] },
                 ]}
               />
               <Text style={styles.caption}>{nama}</Text>
@@ -186,32 +185,24 @@ export default function UIKitScreen({ onBack }) {
   );
 }
  
-const styles = StyleSheet.create({
+const makeStyles = (colors) =>
+  StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: COLORS.background,
+    backgroundColor: colors.background,
   },
   content: {
-    paddingTop: 64,
+    paddingTop: SPACING.lg,
     paddingHorizontal: SPACING.lg,
     paddingBottom: SPACING.xxl,
     gap: SPACING.xl,
-  },
-  titleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: SPACING.sm,
-  },
-  title: {
-    ...TYPOGRAPHY.title,
-    color: COLORS.dark,
   },
   section: {
     gap: SPACING.md,
   },
   sectionTitle: {
     ...TYPOGRAPHY.label,
-    color: COLORS.muted,
+    color: colors.muted,
   },
   wrap: {
     flexDirection: 'row',
@@ -227,14 +218,14 @@ const styles = StyleSheet.create({
     height: 40,
     borderRadius: RADIUS.md,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
   },
   caption: {
     ...TYPOGRAPHY.caption,
-    color: COLORS.text,
+    color: colors.text,
   },
   dark: {
-    color: COLORS.dark,
+    color: colors.dark,
   },
   spaceRow: {
     flexDirection: 'row',
@@ -243,15 +234,15 @@ const styles = StyleSheet.create({
   },
   spaceLabel: {
     ...TYPOGRAPHY.caption,
-    color: COLORS.text,
+    color: colors.text,
     width: 64,
   },
   spaceBar: {
     height: 12,
     borderRadius: RADIUS.sm,
-    backgroundColor: COLORS.primary,
+    backgroundColor: colors.primary,
   },
-});
+  });
 // Contoh pemakaian AppInput (memiliki state sendiri)
 function InputShowcase() {
   const [nama, setNama] = useState('');
