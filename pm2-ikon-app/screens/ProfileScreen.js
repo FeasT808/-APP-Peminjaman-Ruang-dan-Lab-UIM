@@ -1,7 +1,7 @@
 // screens/ProfileScreen.js
 // Container component: menyusun halaman profil dari komponen UI kit
-// dan menangani aksi tombol. Data profil diterima dari App.js.
-// Pertemuan 7: tampilan error dengan coba lagi dan pull-to-refresh.
+// dan menangani aksi tombol. Pertemuan 10: data profil dibaca dari
+// ProfileContext dan perpindahan layar memakai navigation.
 
 import { useMemo, useState } from 'react';
 import {
@@ -25,13 +25,8 @@ import { SIZES, SPACING, TYPOGRAPHY } from '../constants/theme';
 import { useTheme } from '../contexts/ThemeContext';
 import { formatJam } from '../utils/format';
 import { useSession } from '../contexts/SessionContext';
+import { useProfileData } from '../contexts/ProfileContext';
 
-// Data global dari Context: tidak perlu dikirim lewat props App.js
-const { colors, isDark, toggleTheme } = useTheme();
-const { user, logout } = useSession();
-const styles = useMemo(() => makeStyles(colors), [colors]);
-
- 
 const MENU = [
   { icon: 'bullhorn', label: 'Pengumuman', key: 'pengumuman' },
   { icon: 'palette', label: 'Katalog UI Kit', key: 'uikit' },
@@ -42,17 +37,14 @@ const MENU = [
  
 const SOSMED = ['github', 'instagram', 'whatsapp', 'linkedin'];
  
-export default function ProfileScreen({
-  profile,
-  status,
-  error,
-  refreshing,
-  onRetry,
-  onRefresh,
-  onEditProfile,
-  onOpenUIKit,
-  onOpenAnnouncements,
-}) {
+// navigation: prop otomatis dari React Navigation untuk setiap layar
+export default function ProfileScreen({ navigation }) {
+  // Data global dari Context: tidak perlu dikirim lewat props
+  const { colors, isDark, toggleTheme } = useTheme();
+  const { user, logout } = useSession();
+  const { profile, status, error, refreshing, reload, refresh } =
+    useProfileData();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const [loggingOut, setLoggingOut] = useState(false);
  
   const segera = (fitur) => {
@@ -61,9 +53,9 @@ export default function ProfileScreen({
  
   const bukaMenu = (item) => {
     if (item.key === 'uikit') {
-      onOpenUIKit();
+      navigation.navigate('Katalog');
     } else if (item.key === 'pengumuman') {
-      onOpenAnnouncements();
+      navigation.navigate('Pengumuman');
     } else {
       segera(item.label);
     }
@@ -80,7 +72,7 @@ export default function ProfileScreen({
   if (status === 'loading') {
     return (
       <View style={styles.center}>
-        <ActivityIndicator size="large" color={COLORS.primary} />
+        <ActivityIndicator size="large" color={colors.primary} />
         <Text style={styles.muted}>Memuat profil...</Text>
       </View>
     );
@@ -96,7 +88,7 @@ export default function ProfileScreen({
           message={error}
           actionTitle="Coba Lagi"
           actionIcon="rotate-right"
-          onAction={onRetry}
+          onAction={reload}
         />
       </View>
     );
@@ -109,28 +101,17 @@ export default function ProfileScreen({
       refreshControl={
         <RefreshControl
           refreshing={refreshing}
-          onRefresh={onRefresh}
-          colors={[COLORS.primary]}
-          tintColor={COLORS.primary}
+          onRefresh={refresh}
+          colors={[colors.primary]}
+          tintColor={colors.primary}
         />
       }
     >
-      <View style={styles.titleRow}>
-        <Text style={styles.title}>Profil Saya</Text>
-        <AppButton
-          icon="gear"
-          variant="ghost"
-          size="sm"
-          accessibilityLabel="Pengaturan"
-          onPress={() => segera('Pengaturan')}
-        />
       <Text style={styles.sessionInfo}>
         Masuk sebagai {user.name} sejak pukul{' '}
         {formatJam(new Date(user.loginAt))}
       </Text>
 
-      </View>
- 
       {/* Refresh gagal: data lama tetap tampil dengan peringatan */}
       <ErrorBanner message={error} />
  
@@ -148,7 +129,7 @@ export default function ProfileScreen({
           title="Edit Profil"
           icon="pen-to-square"
           style={styles.actionButton}
-          onPress={onEditProfile}
+          onPress={() => navigation.navigate('EditProfil')}
         />
         <AppButton
           title="Bagikan"
@@ -188,7 +169,7 @@ export default function ProfileScreen({
             key={name}
             name={name}
             size={SIZES.iconLg}
-            color={COLORS.dark}
+            color={colors.dark}
           />
         ))}
       </AppCard>
@@ -210,10 +191,10 @@ const makeStyles = (colors) =>
   StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: COLORS.background,
+    backgroundColor: colors.background,
   },
   content: {
-    paddingTop: 64,
+    paddingTop: SPACING.lg,
     paddingHorizontal: SPACING.lg,
     paddingBottom: SPACING.xxl,
     gap: SPACING.lg,
@@ -222,18 +203,9 @@ const makeStyles = (colors) =>
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: COLORS.background,
+    backgroundColor: colors.background,
     gap: SPACING.md,
     padding: SPACING.xl,
-  },
-  titleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  title: {
-    ...TYPOGRAPHY.title,
-    color: COLORS.dark,
   },
   actionRow: {
     flexDirection: 'row',
@@ -244,7 +216,7 @@ const makeStyles = (colors) =>
   },
   section: {
     ...TYPOGRAPHY.label,
-    color: COLORS.muted,
+    color: colors.muted,
   },
   sosmedRow: {
     flexDirection: 'row',
@@ -252,13 +224,11 @@ const makeStyles = (colors) =>
   },
   muted: {
     ...TYPOGRAPHY.body,
-    color: COLORS.muted,
+    color: colors.muted,
     textAlign: 'center',
   },
   sessionInfo: {
     ...TYPOGRAPHY.caption,
     color: colors.muted,
-    marginTop: -SPACING.sm,
   },
-
-});
+  });
