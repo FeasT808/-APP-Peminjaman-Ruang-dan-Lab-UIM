@@ -55,7 +55,7 @@ export default function ProfileScreen({ navigation }) {
     if (item.key === 'uikit') {
       navigation.navigate('Katalog');
     } else if (item.key === 'pengumuman') {
-      navigation.navigate('Pengumuman');
+      navigation.navigate('PengumumanTab');
     } else {
       segera(item.label);
     }
