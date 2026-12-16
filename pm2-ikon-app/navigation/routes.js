@@ -6,7 +6,7 @@
 import PengumumanStack from './PengumumanStack';
 import ProfilStack from './ProfilStack';
 import UIKitScreen from '../screens/UIKitScreen';
-import AgendaScreen from '../screens/AgendaScreen';
+import AgendaStack from './AgendaStack';
 
 // hasOwnHeader: true jika layar berisi Stack Navigator yang sudah
 // memiliki header sendiri, sehingga header Tab dimatikan.
@@ -20,11 +20,10 @@ export const TAB_ROUTES = [
   },
   {
     name: 'AgendaTab',
-    component: AgendaScreen,
+    component: AgendaStack,
     title: 'Agenda',
-    headerTitle: 'Agenda Kegiatan',
     icon: 'calendar-days',
-    hasOwnHeader: false,
+    hasOwnHeader: true,
   },
   {
     name: 'Katalog',
