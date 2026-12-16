@@ -4,6 +4,7 @@
 
 import { useRef } from 'react';
 import { Animated, Pressable } from 'react-native';
+import useReduceMotion from '../hooks/useReduceMotion';
 
 // Pressable dijadikan komponen yang dapat dianimasikan
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
@@ -17,8 +18,10 @@ export default function PressableScale({
   ...rest
 }) {
   const scale = useRef(new Animated.Value(1)).current;
+  const reduceMotion = useReduceMotion();
 
   const animateTo = (toValue) => {
+    if (reduceMotion) return;
     Animated.spring(scale, {
       toValue,
       speed: 40,

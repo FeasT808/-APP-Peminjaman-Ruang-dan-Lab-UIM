@@ -4,10 +4,12 @@
 
 import { useEffect, useRef } from 'react';
 import { Animated, Easing } from 'react-native';
+import useReduceMotion from '../hooks/useReduceMotion';
 
 export default function SpinOnChange({ trigger, children }) {
   const turn = useRef(new Animated.Value(0)).current;
   const firstRender = useRef(true);
+  const reduceMotion = useReduceMotion();
 
   useEffect(() => {
     // Lewati render pertama agar ikon tidak berputar saat dibuka
@@ -15,6 +17,7 @@ export default function SpinOnChange({ trigger, children }) {
       firstRender.current = false;
       return;
     }
+    if (reduceMotion) return;
     turn.setValue(0);
     Animated.timing(turn, {
       toValue: 1,
@@ -22,7 +25,7 @@ export default function SpinOnChange({ trigger, children }) {
       easing: Easing.out(Easing.cubic),
       useNativeDriver: true,
     }).start();
-  }, [trigger, turn]);
+  }, [trigger, turn, reduceMotion]);
 
   // 0 sampai 1 dipetakan ke 0 derajat sampai 360 derajat
   const rotate = turn.interpolate({
