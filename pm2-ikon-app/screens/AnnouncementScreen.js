@@ -7,6 +7,7 @@ import { useMemo } from 'react';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
 import AnnouncementCard from '../components/AnnouncementCard';
 import ErrorBanner from '../components/ErrorBanner';
+import FadeInView from '../components/FadeInView';
 import SkeletonCard from '../components/SkeletonCard';
 import StateMessage from '../components/StateMessage';
 import useAnnouncements from '../hooks/useAnnouncements';
@@ -77,10 +78,12 @@ export default function AnnouncementScreen({ navigation }) {
       data={items}
       keyExtractor={(item) => item.id}
       renderItem={({ item }) => (
-        <AnnouncementCard
-          item={item}
-          onPress={() => navigation.navigate('Detail', { item })}
-        />
+        <FadeInView>
+          <AnnouncementCard
+            item={item}
+            onPress={() => navigation.navigate('Detail', { item })}
+          />
+        </FadeInView>
       )}
       ListHeaderComponent={header}
       ListEmptyComponent={
