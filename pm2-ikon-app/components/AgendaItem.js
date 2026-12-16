@@ -5,13 +5,24 @@
 
 import { StyleSheet, View } from 'react-native';
 import AppCard from './AppCard';
+import HeaderIconButton from './HeaderIconButton';
 import IconLabel from './IconLabel';
 import { formatTanggal } from '../utils/format';
 import { SPACING } from '../constants/theme';
+import { useTheme } from '../contexts/ThemeContext';
 
 // agenda: objek dari API (wajib), onPress: fungsi (wajib),
-// compact: true menyembunyikan nama penyelenggara (bawaan false)
-export default function AgendaItem({ agenda, onPress, compact = false }) {
+// compact: true menyembunyikan nama penyelenggara (bawaan false),
+// favorit: true jika agenda ditandai, onToggleFavorit: fungsi (opsional)
+export default function AgendaItem({
+  agenda,
+  onPress,
+  compact = false,
+  favorit = false,
+  onToggleFavorit,
+}) {
+  const { colors } = useTheme();
+
   return (
     <AppCard
       title={agenda.judul}
@@ -19,6 +30,20 @@ export default function AgendaItem({ agenda, onPress, compact = false }) {
       icon="calendar-days"
       onPress={onPress}
       accessibilityLabel={`Buka agenda ${agenda.judul}`}
+      right={
+        onToggleFavorit ? (
+          <HeaderIconButton
+            icon="star"
+            color={favorit ? colors.warning : colors.muted}
+            onPress={onToggleFavorit}
+            accessibilityLabel={
+              favorit
+                ? `Hapus ${agenda.judul} dari favorit`
+                : `Tandai ${agenda.judul} sebagai favorit`
+            }
+          />
+        ) : null
+      }
     >
       <View style={styles.info}>
         <IconLabel icon="location-dot" label={agenda.lokasi} />

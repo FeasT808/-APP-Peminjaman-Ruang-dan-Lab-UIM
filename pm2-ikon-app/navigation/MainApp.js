@@ -8,6 +8,7 @@ import { useMemo } from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import MainTabs from './MainTabs';
 import { AgendaProvider } from '../contexts/AgendaContext';
+import { FavoritProvider } from '../contexts/FavoritContext';
 import { ProfileProvider } from '../contexts/ProfileContext';
 import { useTheme } from '../contexts/ThemeContext';
 import { makeNavigationTheme } from './navigationTheme';
@@ -22,9 +23,11 @@ export default function MainApp() {
   return (
     <ProfileProvider>
       <AgendaProvider>
-        <NavigationContainer theme={theme}>
-          <MainTabs />
-        </NavigationContainer>
+        <FavoritProvider>
+          <NavigationContainer theme={theme}>
+            <MainTabs />
+          </NavigationContainer>
+        </FavoritProvider>
       </AgendaProvider>
     </ProfileProvider>
   );

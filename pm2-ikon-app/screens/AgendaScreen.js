@@ -12,6 +12,7 @@ import FadeInView from '../components/FadeInView';
 import SkeletonCard from '../components/SkeletonCard';
 import StateMessage from '../components/StateMessage';
 import { useAgendaData } from '../contexts/AgendaContext';
+import { useFavorit } from '../contexts/FavoritContext';
 import { formatJam } from '../utils/format';
 import { SPACING, TYPOGRAPHY } from '../constants/theme';
 import { useTheme } from '../contexts/ThemeContext';
@@ -19,6 +20,7 @@ import { useTheme } from '../contexts/ThemeContext';
 export default function AgendaScreen({ navigation }) {
   const { colors } = useTheme();
   const styles = useMemo(() => makeStyles(colors), [colors]);
+  const { isFavorit, toggleFavorit } = useFavorit();
 
   const { items, status, error, refreshing, updatedAt, reload, refresh } =
     useAgendaData();
@@ -82,6 +84,8 @@ export default function AgendaScreen({ navigation }) {
         <FadeInView delay={Math.min(index, 6) * 80}>
           <AgendaItem
             agenda={item}
+            favorit={isFavorit(item.id)}
+            onToggleFavorit={() => toggleFavorit(item.id)}
             onPress={() =>
               navigation.navigate('DetailAgenda', { agenda: item })
             }
@@ -96,6 +100,7 @@ export default function AgendaScreen({ navigation }) {
           message="Tarik layar ke bawah untuk memeriksa lagi."
         />
       }
+      extraData={isFavorit}
       refreshing={refreshing}
       onRefresh={refresh}
     />

@@ -6,8 +6,10 @@ import { useMemo } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import AppBadge from '../components/AppBadge';
 import AppCard from '../components/AppCard';
+import HeaderIconButton from '../components/HeaderIconButton';
 import { formatTanggal } from '../utils/format';
 import { SPACING, TYPOGRAPHY } from '../constants/theme';
+import { useFavorit } from '../contexts/FavoritContext';
 import { useTheme } from '../contexts/ThemeContext';
 
 export default function AgendaDetailScreen({ route }) {
@@ -16,13 +18,25 @@ export default function AgendaDetailScreen({ route }) {
 
   // params dikirim oleh navigation.navigate('DetailAgenda', { agenda })
   const { agenda } = route.params;
+  const { isFavorit, toggleFavorit } = useFavorit();
+  const favorit = isFavorit(agenda.id);
 
   return (
     <ScrollView
       style={styles.screen}
       contentContainerStyle={styles.content}
     >
-      <Text style={styles.title}>{agenda.judul}</Text>
+      <View style={styles.titleRow}>
+        <Text style={styles.title}>{agenda.judul}</Text>
+        <HeaderIconButton
+          icon="star"
+          color={favorit ? colors.warning : colors.muted}
+          onPress={() => toggleFavorit(agenda.id)}
+          accessibilityLabel={
+            favorit ? 'Hapus dari favorit' : 'Tandai sebagai favorit'
+          }
+        />
+      </View>
 
       <View style={styles.badges}>
         <AppBadge
@@ -63,7 +77,13 @@ const makeStyles = (colors) =>
       paddingBottom: SPACING.xxl,
       gap: SPACING.lg,
     },
+    titleRow: {
+      flexDirection: 'row',
+      alignItems: 'flex-start',
+      gap: SPACING.sm,
+    },
     title: {
+      flex: 1,
       ...TYPOGRAPHY.title,
       color: colors.dark,
     },
