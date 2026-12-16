@@ -10,7 +10,7 @@ import ErrorBanner from '../components/ErrorBanner';
 import FadeInView from '../components/FadeInView';
 import SkeletonCard from '../components/SkeletonCard';
 import StateMessage from '../components/StateMessage';
-import useAgendas from '../hooks/useAgendas';
+import { useAgendaData } from '../contexts/AgendaContext';
 import { formatJam } from '../utils/format';
 import { SPACING, TYPOGRAPHY } from '../constants/theme';
 import { useTheme } from '../contexts/ThemeContext';
@@ -20,7 +20,7 @@ export default function AgendaScreen({ navigation }) {
   const styles = useMemo(() => makeStyles(colors), [colors]);
 
   const { items, status, error, refreshing, updatedAt, reload, refresh } =
-    useAgendas();
+    useAgendaData();
   // Refresh gagal: data lama tetap tampil, pesan muncul di atas
   const refreshError = status === 'success' ? error : null;
 
