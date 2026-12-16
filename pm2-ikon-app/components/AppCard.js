@@ -4,8 +4,9 @@
 // Pertemuan 9: warna diambil dari tema aktif melalui useTheme().
  
 import { useMemo } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import IconCircle from './IconCircle';
+import PressableScale from './PressableScale';
 import {
   RADIUS,
   SHADOWS,
@@ -63,21 +64,18 @@ export default function AppCard({
     style,
   ];
  
-  // Kartu yang dapat ditekan memakai Pressable
+  // Kartu yang dapat ditekan memakai PressableScale (animasi tekan)
   if (onPress) {
     return (
-      <Pressable
+      <PressableScale
         onPress={onPress}
         accessibilityRole="button"
         accessibilityLabel={accessibilityLabel ?? title}
-        style={({ pressed }) => [
-          ...cardStyle,
-          pressed ? styles.pressed : null,
-        ]}
+        style={cardStyle}
       >
         {header}
         {children}
-      </Pressable>
+      </PressableScale>
     );
   }
  
@@ -115,8 +113,5 @@ const makeStyles = (colors) =>
     subtitle: {
       ...TYPOGRAPHY.caption,
       color: colors.muted,
-    },
-    pressed: {
-      opacity: 0.85,
     },
   });

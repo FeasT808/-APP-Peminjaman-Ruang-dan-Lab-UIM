@@ -1,10 +1,6 @@
 import { useMemo } from 'react';
-import {
-  ActivityIndicator,
-  Pressable,
-  StyleSheet,
-  Text,
-} from 'react-native';
+import { ActivityIndicator, StyleSheet, Text } from 'react-native';
+import PressableScale from './PressableScale';
 import FaSolid from '@react-native-vector-icons/fontawesome-free-solid';
 import { RADIUS } from '../constants/theme';
 import { useTheme } from '../contexts/ThemeContext';
@@ -76,14 +72,14 @@ export default function AppButton({
   }
 
   return (
-    <Pressable
+    <PressableScale
       onPress={onPress}
       disabled={isDisabled}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? title}
       accessibilityState={{ disabled: isDisabled, busy: loading }}
       android_ripple={{ color: "rgba(0, 0, 0, 0.12)" }}
-      style={({ pressed }) => [
+      style={[
         styles.base,
         {
           height: s.height,
@@ -95,7 +91,6 @@ export default function AppButton({
         },
         iconPosition === "right" ? styles.reverse : null,
         fullWidth ? styles.fullWidth : null,
-        pressed ? styles.pressed : null,
         isDisabled ? styles.disabled : null,
         style,
       ]}
@@ -106,7 +101,7 @@ export default function AppButton({
           {title}
         </Text>
       ) : null}
-    </Pressable>
+    </PressableScale>
   );
 }
 
@@ -125,10 +120,6 @@ const styles = StyleSheet.create({
   },
   fullWidth: {
     alignSelf: "stretch",
-  },
-  pressed: {
-    opacity: 0.8,
-    transform: [{ scale: 0.97 }],
   },
   disabled: {
     opacity: 0.5,
