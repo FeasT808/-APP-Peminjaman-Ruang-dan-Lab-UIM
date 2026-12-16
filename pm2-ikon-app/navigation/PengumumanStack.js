@@ -4,12 +4,13 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import AnnouncementScreen from '../screens/AnnouncementScreen';
 import AnnouncementDetailScreen from '../screens/AnnouncementDetailScreen';
+import { stackScreenOptions } from './screenOptions';
 
 const Stack = createNativeStackNavigator();
 
 export default function PengumumanStack() {
   return (
-    <Stack.Navigator>
+    <Stack.Navigator screenOptions={stackScreenOptions}>
       <Stack.Screen
         name="DaftarPengumuman"
         component={AnnouncementScreen}

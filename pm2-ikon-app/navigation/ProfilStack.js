@@ -4,12 +4,13 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import ProfileScreen from '../screens/ProfileScreen';
 import EditProfileScreen from '../screens/EditProfileScreen';
+import { stackScreenOptions } from './screenOptions';
 
 const Stack = createNativeStackNavigator();
 
 export default function ProfilStack() {
   return (
-    <Stack.Navigator>
+    <Stack.Navigator screenOptions={stackScreenOptions}>
       <Stack.Screen
         name="Profil"
         component={ProfileScreen}

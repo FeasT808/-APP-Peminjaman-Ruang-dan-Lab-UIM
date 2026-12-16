@@ -3,10 +3,11 @@
 // masing-masing berisi Stack Navigator (kombinasi Tab + Stack).
 
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import FaSolid from '@react-native-vector-icons/fontawesome-free-solid';
 import PengumumanStack from './PengumumanStack';
 import ProfilStack from './ProfilStack';
 import UIKitScreen from '../screens/UIKitScreen';
+import TabIcon from '../components/TabIcon';
+import { headerRightTema } from './screenOptions';
 import { useTheme } from '../contexts/ThemeContext';
 
 const Tab = createBottomTabNavigator();
@@ -29,9 +30,7 @@ export default function MainTabs() {
           title: 'Pengumuman',
           // Stack di dalamnya sudah punya header sendiri
           headerShown: false,
-          tabBarIcon: ({ color, size }) => (
-            <FaSolid name="bullhorn" size={size} color={color} />
-          ),
+          tabBarIcon: (props) => <TabIcon name="bullhorn" {...props} />,
         }}
       />
       <Tab.Screen
@@ -40,9 +39,8 @@ export default function MainTabs() {
         options={{
           title: 'Katalog',
           headerTitle: 'Katalog UI Kit',
-          tabBarIcon: ({ color, size }) => (
-            <FaSolid name="palette" size={size} color={color} />
-          ),
+          headerRight: headerRightTema,
+          tabBarIcon: (props) => <TabIcon name="palette" {...props} />,
         }}
       />
       <Tab.Screen
@@ -51,9 +49,7 @@ export default function MainTabs() {
         options={{
           title: 'Profil',
           headerShown: false,
-          tabBarIcon: ({ color, size }) => (
-            <FaSolid name="user" size={size} color={color} />
-          ),
+          tabBarIcon: (props) => <TabIcon name="user" {...props} />,
         }}
       />
     </Tab.Navigator>
