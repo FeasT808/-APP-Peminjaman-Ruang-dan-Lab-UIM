@@ -10,6 +10,7 @@ import {
   useMemo,
   useState,
 } from 'react';
+import { Appearance } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { DARK_COLORS, LIGHT_COLORS } from '../constants/theme';
  
@@ -32,6 +33,11 @@ export function ThemeProvider({ children }) {
     });
   }, []);
  
+  // Elemen asli HP (bar, keyboard, dialog) ikut tema aplikasi
+  useEffect(() => {
+    Appearance.setColorScheme(mode);
+  }, [mode]);
+
   // Mengganti tema, lalu menyimpannya agar tetap dipakai esok hari
   const toggleTheme = useCallback(() => {
     const baru = mode === 'dark' ? 'light' : 'dark';

@@ -6,7 +6,7 @@
     "description": "Aplikasi informasi kampus: pengumuman dan agenda.",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "id.ac.mahardika.kampusmobile"
