@@ -9,7 +9,7 @@ build dilakukan.
 |---|---|
 | Nama aplikasi | Kampus Mobile |
 | Package Android | id.ac.mahardika.kampusmobile |
-| Versi | 0.1.0 |
+| Versi | 0.2.0 |
 | Profil build | preview (APK) |
 | Tautan build EAS | isi setelah build selesai |
 | Tanggal build | isi setelah build selesai |

@@ -2,7 +2,7 @@
   "expo": {
     "name": "Kampus Mobile",
     "slug": "kampus-mobile",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "description": "Aplikasi informasi kampus: pengumuman dan agenda.",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
