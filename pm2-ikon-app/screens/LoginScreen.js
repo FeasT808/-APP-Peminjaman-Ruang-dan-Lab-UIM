@@ -1,5 +1,5 @@
 // screens/LoginScreen.js
-// Container component: form masuk (simulasi) dengan NIM. Fungsi login
+// Container component: form masuk (simulasi) dengan NPM. Fungsi login
 // diambil dari SessionContext, sehingga layar lain langsung tahu
 // siapa yang sedang masuk tanpa dikirimi props.
  
@@ -12,7 +12,7 @@ import IconCircle from '../components/IconCircle';
 import { useSession } from '../contexts/SessionContext';
 import { useTheme } from '../contexts/ThemeContext';
 import { getErrorMessage } from '../utils/errorMessage';
-import { isDigits, required } from '../utils/validators';
+import { isNpm, required } from '../utils/validators';
 import { SPACING, TYPOGRAPHY } from '../constants/theme';
  
 export default function LoginScreen() {
@@ -20,25 +20,25 @@ export default function LoginScreen() {
   const styles = useMemo(() => makeStyles(colors), [colors]);
   const { login } = useSession();
  
-  const [nim, setNim] = useState('');
+  const [npm, setNpm] = useState('');
   const [touched, setTouched] = useState(false);
   const [loading, setLoading] = useState(false);
   const [serverError, setServerError] = useState('');
  
-  // Validasi format NIM di HP sebelum bertanya ke server
-  const nimError = required(nim, 'NIM') || isDigits(nim, 10, 'NIM');
+  // Validasi format NPM di HP sebelum bertanya ke server
+  const npmError = required(npm, 'NPM') || isNpm(npm);
  
   const masuk = async () => {
     setTouched(true);
-    if (nimError) return;
+    if (npmError) return;
     setLoading(true);
     setServerError('');
     try {
-      await login(nim);
+      await login(npm);
       // Berhasil: App.js otomatis berganti ke halaman utama
     } catch (err) {
       setServerError(
-        err.code === 'NIM_SALAH' ? err.message : getErrorMessage(err),
+        err.code === 'NPM_SALAH' ? err.message : getErrorMessage(err),
       );
       setLoading(false);
     }
@@ -64,21 +64,22 @@ export default function LoginScreen() {
         </View>
         <Text style={styles.title}>Masuk</Text>
         <Text style={styles.subtitle}>
-          Gunakan NIM yang terdaftar pada server pm2-api.
+          Gunakan NPM yang terdaftar pada server pm2-api.
         </Text>
  
         <ErrorBanner message={serverError} />
  
         <AppInput
-          label="NIM"
+          label="NPM"
           icon="id-card"
-          placeholder="10 digit angka"
-          value={nim}
-          onChangeText={setNim}
+          placeholder="Contoh 623C0001"
+          value={npm}
+          onChangeText={(teks) => setNpm(teks.toUpperCase())}
           onBlur={() => setTouched(true)}
-          error={touched ? nimError : ''}
-          keyboardType="number-pad"
-          maxLength={10}
+          error={touched ? npmError : ''}
+          autoCapitalize="characters"
+          autoCorrect={false}
+          maxLength={8}
         />
  
         <AppButton

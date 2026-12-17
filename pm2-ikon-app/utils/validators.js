@@ -16,9 +16,10 @@ export function isEmail(value) {
   return pola.test(value.trim()) ? '' : 'Format email tidak valid';
 }
  
-export function isDigits(value, length, label) {
-  const pola = new RegExp(`^[0-9]{${length}}$`);
-  return pola.test(value) ? '' : `${label} harus ${length} digit angka`;
+// NPM: 3 angka, 1 huruf kapital, 4 angka, contoh 623C0001
+export function isNpm(value) {
+  const pola = /^[0-9]{3}[A-Z][0-9]{4}$/;
+  return pola.test(value) ? '' : 'Format NPM salah, contoh 623C0001';
 }
  
 export function isPhone(value) {
@@ -33,7 +34,7 @@ export function isPhone(value) {
 export function validateProfile(form) {
   return {
     name: required(form.name, 'Nama') || minLength(form.name, 3, 'Nama'),
-    nim: required(form.nim, 'NIM') || isDigits(form.nim, 10, 'NIM'),
+    npm: required(form.npm, 'NPM') || isNpm(form.npm),
     email: required(form.email, 'Email') || isEmail(form.email),
     phone: required(form.phone, 'Nomor HP') || isPhone(form.phone),
     password: form.password

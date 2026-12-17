@@ -117,7 +117,7 @@ export default function ProfileScreen({ navigation }) {
  
       <ProfileCard
         name={profile.name}
-        nim={profile.nim}
+        npm={profile.npm}
         prodi={profile.prodi}
         email={profile.email}
         phone={profile.phone}

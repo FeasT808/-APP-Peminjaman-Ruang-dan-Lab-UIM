@@ -18,7 +18,7 @@ import { useProfileData } from '../contexts/ProfileContext';
  
 const SEMUA_DISENTUH = {
   name: true,
-  nim: true,
+  npm: true,
   email: true,
   phone: true,
   password: true,
@@ -31,7 +31,7 @@ export default function EditProfileScreen({ navigation }) {
   // Isi awal form diambil dari data profil
   const [form, setForm] = useState({
     name: profile.name,
-    nim: profile.nim,
+    npm: profile.npm,
     email: profile.email,
     phone: profile.phone,
     password: '',
@@ -62,7 +62,7 @@ export default function EditProfileScreen({ navigation }) {
       await saveProfile({
         ...profile,
         name: form.name.trim(),
-        nim: form.nim,
+        npm: form.npm,
         email: form.email.trim(),
         phone: form.phone,
       });
@@ -104,14 +104,15 @@ export default function EditProfileScreen({ navigation }) {
           autoCapitalize="words"
         />
         <AppInput
-          label="NIM"
+          label="NPM"
           icon="id-card"
-          value={form.nim}
-          onChangeText={ubah('nim')}
-          onBlur={sentuh('nim')}
-          error={errorOf('nim')}
-          maxLength={10}
-          keyboardType="number-pad"
+          value={form.npm}
+          onChangeText={(teks) => ubah('npm')(teks.toUpperCase())}
+          onBlur={sentuh('npm')}
+          error={errorOf('npm')}
+          maxLength={8}
+          autoCapitalize="characters"
+          autoCorrect={false}
         />
         <AppInput
           label="Program Studi"
