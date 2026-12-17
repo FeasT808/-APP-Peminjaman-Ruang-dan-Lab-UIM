@@ -5,7 +5,7 @@
 import { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import FaSolid from '@react-native-vector-icons/fontawesome-free-solid';
-import { RADIUS, SPACING } from '../constants/theme';
+import { RADIUS } from '../constants/theme';
 import { useTheme } from '../contexts/ThemeContext';
 
 export default function TabIcon({ name, focused, color, size }) {
@@ -22,8 +22,12 @@ export default function TabIcon({ name, focused, color, size }) {
 const makeStyles = (colors) =>
   StyleSheet.create({
     wrap: {
-      paddingHorizontal: SPACING.lg,
-      paddingVertical: SPACING.xs,
+      // Lebar tetap: wadah ikon tab hanya 31 poin, sehingga padding
+      // samping akan menghabiskan ruang ikon (ikon hilang di iOS)
+      width: 56,
+      height: 28,
+      alignItems: 'center',
+      justifyContent: 'center',
       borderRadius: RADIUS.pill,
     },
     wrapActive: {
