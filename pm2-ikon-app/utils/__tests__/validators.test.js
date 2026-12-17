@@ -6,6 +6,7 @@ import {
   isEmail,
   isFormValid,
   isJam,
+  isNpm,
   isPhone,
   isTanggal,
   minLength,
@@ -44,6 +45,19 @@ describe('isEmail dan isPhone', () => {
   test('isPhone menolak nomor yang tidak diawali 08', () => {
     expect(isPhone('+628123456789')).not.toBe('');
   });
+});
+
+describe('isNpm', () => {
+  test.each(['623C0001', '999C9999'])('menerima %s', (npm) => {
+    expect(isNpm(npm)).toBe('');
+  });
+
+  test.each(['9995556966', '623c0001', '623 C0001', '623C001'])(
+    'menolak %s',
+    (npm) => {
+      expect(isNpm(npm)).not.toBe('');
+    },
+  );
 });
 
 describe('isTanggal', () => {

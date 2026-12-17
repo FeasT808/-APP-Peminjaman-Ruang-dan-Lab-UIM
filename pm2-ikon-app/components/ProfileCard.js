@@ -13,7 +13,7 @@ import { useTheme } from '../contexts/ThemeContext';
  
 export default function ProfileCard({
   name,
-  nim,
+  npm,
   prodi,
   email,
   phone,
@@ -42,7 +42,7 @@ export default function ProfileCard({
  
       <View style={styles.divider} />
  
-      <IconLabel icon="id-card" label={nim} />
+      <IconLabel icon="id-card" label={npm} />
       <IconLabel icon="envelope" label={email} />
       <IconLabel icon="phone" label={phone} />
     </AppCard>

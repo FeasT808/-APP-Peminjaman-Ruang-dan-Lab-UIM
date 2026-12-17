@@ -34,17 +34,17 @@ export function SessionProvider({ children }) {
       .finally(() => setRestoring(false));
   }, []);
  
-  // Masuk (simulasi): NIM dicocokkan dengan profil di REST API
-  const login = useCallback(async (nim) => {
+  // Masuk (simulasi): NPM dicocokkan dengan profil di REST API
+  const login = useCallback(async (npm) => {
     const profile = await getProfile();
-    if (profile.nim !== nim.trim()) {
-      const error = new Error('NIM tidak terdaftar di server.');
-      error.code = 'NIM_SALAH';
+    if (profile.npm !== npm.trim()) {
+      const error = new Error('NPM tidak terdaftar di server.');
+      error.code = 'NPM_SALAH';
       throw error;
     }
     const sesi = {
       name: profile.name,
-      nim: profile.nim,
+      npm: profile.npm,
       loginAt: new Date().toISOString(),
     };
     await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(sesi));

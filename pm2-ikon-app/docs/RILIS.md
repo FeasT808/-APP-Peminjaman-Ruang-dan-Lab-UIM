@@ -9,7 +9,7 @@ build dilakukan.
 |---|---|
 | Nama aplikasi | Kampus Mobile |
 | Package Android | id.ac.mahardika.kampusmobile |
-| Versi | 0.1.0 |
+| Versi | 0.2.0 |
 | Profil build | preview (APK) |
 | Tautan build EAS | isi setelah build selesai |
 | Tanggal build | isi setelah build selesai |
@@ -34,7 +34,7 @@ npm run build:apk
 
 | Berkas tes | Jumlah tes | Hasil |
 |---|---|---|
-| utils/__tests__/validators.test.js | 23 | lulus |
+| utils/__tests__/validators.test.js | 29 | lulus |
 | utils/__tests__/format.test.js | 4 | lulus |
 | utils/__tests__/errorMessage.test.js | 6 | lulus |
 | services/__tests__/api.test.js | 6 | lulus |
@@ -45,7 +45,7 @@ npm run build:apk
 | No | Skenario | Hasil yang diharapkan | Lulus |
 |---|---|---|---|
 | 1 | Buka aplikasi tanpa Expo Go | Layar login tampil | isi |
-| 2 | Masuk dengan NIM 10 digit | Tab Pengumuman tampil | isi |
+| 2 | Masuk dengan NPM (contoh 623C0001) | Tab Pengumuman tampil | isi |
 | 3 | Matikan server lalu tarik layar | Pesan error ramah tampil | isi |
 | 4 | Tambah agenda baru | Agenda muncul di daftar | isi |
 | 5 | Tandai favorit lalu tutup aplikasi | Favorit tetap ada | isi |
