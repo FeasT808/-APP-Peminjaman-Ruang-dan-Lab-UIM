@@ -25,3 +25,10 @@ Tanggal: 17 Desember 2026
 - Perbaikan ikon tab, mode gelap elemen asli, dan ikon aplikasi: menunggu
   pemeriksaan di perangkat.
 - Android: belum diuji sampai selesai.
+
+## Berkas APK
+
+`KampusMobile-0.2.0.apk` (arm64, ditandatangani kunci debug, untuk uji
+praktikum). APK ini mengambil data dari `http://192.168.5.108:3000`, jadi
+`pm2-api` harus berjalan di laptop dengan alamat tersebut dan ponsel berada
+di jaringan Wi-Fi yang sama.
