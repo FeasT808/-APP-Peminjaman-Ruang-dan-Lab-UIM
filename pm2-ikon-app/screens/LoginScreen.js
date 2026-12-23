@@ -1,7 +1,5 @@
 // screens/LoginScreen.js
-// Container component: form masuk (simulasi) dengan NPM. Fungsi login
-// diambil dari SessionContext, sehingga layar lain langsung tahu
-// siapa yang sedang masuk tanpa dikirimi props.
+// Form masuk Supabase. Akun dibuat oleh admin melalui dashboard Supabase.
  
 import { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -12,34 +10,33 @@ import IconCircle from '../components/IconCircle';
 import { useSession } from '../contexts/SessionContext';
 import { useTheme } from '../contexts/ThemeContext';
 import { getErrorMessage } from '../utils/errorMessage';
-import { isNpm, required } from '../utils/validators';
+import { isEmail, required } from '../utils/validators';
 import { SPACING, TYPOGRAPHY } from '../constants/theme';
  
 export default function LoginScreen() {
   const { colors, isDark, toggleTheme } = useTheme();
   const styles = useMemo(() => makeStyles(colors), [colors]);
-  const { login } = useSession();
+  const { login, supabaseConfigError } = useSession();
  
-  const [npm, setNpm] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [touched, setTouched] = useState(false);
   const [loading, setLoading] = useState(false);
   const [serverError, setServerError] = useState('');
  
-  // Validasi format NPM di HP sebelum bertanya ke server
-  const npmError = required(npm, 'NPM') || isNpm(npm);
+  const emailError = required(email, 'Email') || isEmail(email);
+  const passwordError = required(password, 'Kata sandi');
  
   const masuk = async () => {
     setTouched(true);
-    if (npmError) return;
+    if (emailError || passwordError) return;
     setLoading(true);
     setServerError('');
     try {
-      await login(npm);
-      // Berhasil: App.js otomatis berganti ke halaman utama
-    } catch (err) {
-      setServerError(
-        err.code === 'NPM_SALAH' ? err.message : getErrorMessage(err),
-      );
+      await login(email, password);
+    } catch (error) {
+      setServerError(getErrorMessage(error));
+    } finally {
       setLoading(false);
     }
   };
@@ -64,22 +61,36 @@ export default function LoginScreen() {
         </View>
         <Text style={styles.title}>Masuk</Text>
         <Text style={styles.subtitle}>
-          Gunakan NPM yang terdaftar pada server pm2-api.
+          Masuk menggunakan akun yang sudah dibuat di Supabase.
         </Text>
  
+        <ErrorBanner message={supabaseConfigError} />
         <ErrorBanner message={serverError} />
  
         <AppInput
-          label="NPM"
-          icon="id-card"
-          placeholder="Contoh 623C0001"
-          value={npm}
-          onChangeText={(teks) => setNpm(teks.toUpperCase())}
+          label="Email"
+          icon="envelope"
+          placeholder="nama@kampus.ac.id"
+          value={email}
+          onChangeText={setEmail}
           onBlur={() => setTouched(true)}
-          error={touched ? npmError : ''}
-          autoCapitalize="characters"
+          error={touched ? emailError : ''}
+          autoCapitalize="none"
           autoCorrect={false}
-          maxLength={8}
+          keyboardType="email-address"
+        />
+
+        <AppInput
+          label="Kata sandi"
+          icon="lock"
+          placeholder="Kata sandi akun"
+          value={password}
+          onChangeText={setPassword}
+          onBlur={() => setTouched(true)}
+          error={touched ? passwordError : ''}
+          autoCapitalize="none"
+          autoCorrect={false}
+          secureTextEntry
         />
  
         <AppButton
@@ -88,6 +99,7 @@ export default function LoginScreen() {
           size="lg"
           fullWidth
           loading={loading}
+          disabled={Boolean(supabaseConfigError)}
           onPress={masuk}
         />
       </ScrollView>

@@ -7,7 +7,8 @@ import { StatusBar } from 'expo-status-bar';
 import { ThemeProvider, useTheme } from './contexts/ThemeContext';
 import { SessionProvider, useSession } from './contexts/SessionContext';
 import LoginScreen from './screens/LoginScreen';
-import MainApp from './navigation/MainApp';
+import RoleHomeScreen from './screens/RoleHomeScreen';
+import SessionIssueScreen from './screens/SessionIssueScreen';
  
 export default function App() {
   return (
@@ -23,18 +24,30 @@ export default function App() {
 // useTheme dan useSession. App sendiri berada di luar Provider.
 function Root() {
   const { colors, isDark } = useTheme();
-  const { user, restoring } = useSession();
- 
-  let content = <MainApp />;
-  if (restoring) {
-    // Sesi lama sedang dibaca dari AsyncStorage
+  const {
+    session,
+    profile,
+    restoring,
+    profileLoading,
+    profileError,
+  } = useSession();
+
+  let content;
+  if (
+    restoring ||
+    (session && (profileLoading || (!profile && !profileError)))
+  ) {
     content = (
       <View style={[styles.center, { backgroundColor: colors.background }]}>
         <ActivityIndicator size="large" color={colors.primary} />
       </View>
     );
-  } else if (!user) {
+  } else if (!session) {
     content = <LoginScreen />;
+  } else if (profileError || !profile) {
+    content = <SessionIssueScreen />;
+  } else {
+    content = <RoleHomeScreen profile={profile} />;
   }
  
   return (

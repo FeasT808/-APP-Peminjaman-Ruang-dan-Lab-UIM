@@ -1,7 +1,5 @@
 // contexts/SessionContext.js
-// State global sesi pengguna: siapa yang sedang masuk, fungsi masuk
-// (login), dan fungsi keluar (logout). Sesi disimpan di AsyncStorage
-// sehingga pengguna tidak perlu masuk ulang setiap membuka aplikasi.
+// Sesi dikelola Supabase Auth; profil dan role selalu dibaca dari database.
  
 import {
   createContext,
@@ -11,55 +9,105 @@ import {
   useMemo,
   useState,
 } from 'react';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { getProfile } from '../services/api';
+import { supabase, supabaseConfigError } from '../services/supabase';
  
 const SessionContext = createContext(null);
-const STORAGE_KEY = 'pm2:sesi';
  
 export function SessionProvider({ children }) {
-  // user: data pengguna yang masuk, atau null jika belum masuk
-  const [user, setUser] = useState(null);
-  // restoring: true selama sesi lama dibaca dari AsyncStorage
+  const [session, setSession] = useState(null);
+  const [profile, setProfile] = useState(null);
   const [restoring, setRestoring] = useState(true);
+  const [profileLoading, setProfileLoading] = useState(false);
+  const [profileError, setProfileError] = useState('');
  
-  // Memulihkan sesi yang tersimpan saat aplikasi pertama dibuka
   useEffect(() => {
-    AsyncStorage.getItem(STORAGE_KEY)
-      .then((teks) => {
-        if (teks) {
-          setUser(JSON.parse(teks));
-        }
-      })
-      .finally(() => setRestoring(false));
-  }, []);
- 
-  // Masuk (simulasi): NPM dicocokkan dengan profil di REST API
-  const login = useCallback(async (npm) => {
-    const profile = await getProfile();
-    if (profile.npm !== npm.trim()) {
-      const error = new Error('NPM tidak terdaftar di server.');
-      error.code = 'NPM_SALAH';
-      throw error;
+    if (!supabase) {
+      setRestoring(false);
+      return undefined;
     }
-    const sesi = {
-      name: profile.name,
-      npm: profile.npm,
-      loginAt: new Date().toISOString(),
-    };
-    await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(sesi));
-    setUser(sesi);
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      setSession(nextSession);
+      setRestoring(false);
+      setProfileError('');
+      if (!nextSession) setProfile(null);
+    });
+
+    return () => subscription.unsubscribe();
   }, []);
  
-  // Keluar: hapus sesi tersimpan dan kosongkan state
+  useEffect(() => {
+    if (!supabase || !session?.user?.id) {
+      setProfile(null);
+      setProfileLoading(false);
+      return undefined;
+    }
+
+    let active = true;
+    setProfile(null);
+    setProfileLoading(true);
+    setProfileError('');
+
+    supabase
+      .from('profiles')
+      .select('id, nama, role')
+      .eq('id', session.user.id)
+      .single()
+      .then(({ data, error }) => {
+        if (error) throw error;
+        if (active) setProfile(data);
+      })
+      .catch((error) => {
+        if (active) setProfileError(error.message);
+      })
+      .finally(() => {
+        if (active) setProfileLoading(false);
+      });
+ 
+    return () => {
+      active = false;
+    };
+  }, [session?.user?.id]);
+
+  const login = useCallback(async (email, password) => {
+    if (!supabase) throw new Error(supabaseConfigError);
+
+    const { error } = await supabase.auth.signInWithPassword({
+      email: email.trim(),
+      password,
+    });
+    if (error) throw error;
+  }, []);
+
   const logout = useCallback(async () => {
-    await AsyncStorage.removeItem(STORAGE_KEY);
-    setUser(null);
+    if (!supabase) throw new Error(supabaseConfigError);
+
+    const { error } = await supabase.auth.signOut();
+    if (error) throw error;
   }, []);
  
   const value = useMemo(
-    () => ({ user, restoring, login, logout }),
-    [user, restoring, login, logout],
+    () => ({
+      session,
+      profile,
+      restoring,
+      profileLoading,
+      profileError,
+      supabaseConfigError,
+      login,
+      logout,
+    }),
+    [
+      session,
+      profile,
+      restoring,
+      profileLoading,
+      profileError,
+      login,
+      logout,
+    ],
   );
  
   return <SessionContext value={value}>{children}</SessionContext>;

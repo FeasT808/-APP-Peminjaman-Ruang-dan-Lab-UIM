@@ -1,4 +1,4 @@
-# Catatan Rilis Kampus Mobile
+# Catatan Rilis Peminjaman Ruang dan Lab
 
 Dokumen ini dipakai sebagai bukti Tugas 4. Isi setiap kolom saat
 build dilakukan.
@@ -7,7 +7,7 @@ build dilakukan.
 
 | Item | Nilai |
 |---|---|
-| Nama aplikasi | Kampus Mobile |
+| Nama aplikasi | Peminjaman Ruang dan Lab |
 | Package Android | id.ac.mahardika.kampusmobile |
 | Versi | 0.2.0 |
 | Profil build | preview (APK) |
@@ -20,7 +20,7 @@ build dilakukan.
 2. `npm run doctor` tidak boleh menampilkan galat.
 3. `npm run bundle:uji` harus selesai tanpa galat.
 4. `git status` bersih, semua perubahan sudah di-commit.
-5. `DEMO_DELAY` bernilai 0 dan alamat API di eas.json sudah benar.
+5. Environment `preview` atau `production` EAS memiliki URL Supabase dan publishable key.
 
 ## Perintah build
 
@@ -39,13 +39,14 @@ npm run build:apk
 | utils/__tests__/errorMessage.test.js | 6 | lulus |
 | services/__tests__/api.test.js | 6 | lulus |
 | constants/__tests__/api.test.js | 3 | lulus |
+| constants/__tests__/supabaseConfig.test.js | 3 | lulus |
 
 ## Hasil uji di perangkat
 
 | No | Skenario | Hasil yang diharapkan | Lulus |
 |---|---|---|---|
-| 1 | Buka aplikasi tanpa Expo Go | Layar login tampil | isi |
-| 2 | Masuk dengan NPM (contoh 623C0001) | Tab Pengumuman tampil | isi |
-| 3 | Matikan server lalu tarik layar | Pesan error ramah tampil | isi |
-| 4 | Tambah agenda baru | Agenda muncul di daftar | isi |
-| 5 | Tandai favorit lalu tutup aplikasi | Favorit tetap ada | isi |
+| 1 | Jalankan tanpa kredensial Supabase | Pesan konfigurasi tampil dan masuk dinonaktifkan | isi |
+| 2 | Masuk dengan akun mahasiswa | Kerangka mahasiswa tampil | isi |
+| 3 | Masuk dengan akun admin | Kerangka admin tampil | isi |
+| 4 | Tutup lalu buka aplikasi kembali | Sesi Supabase dipulihkan | isi |
+| 5 | Gunakan akun tanpa profil | Pesan masalah profil dan opsi keluar tampil | isi |

@@ -9,16 +9,11 @@
       "android": {
         "buildType": "apk"
       },
-      "env": {
-        "EXPO_PUBLIC_API_URL": "http://192.168.1.10:3000",
-        "ALLOW_CLEARTEXT": "true"
-      }
+      "environment": "preview"
     },
     "production": {
       "autoIncrement": true,
-      "env": {
-        "EXPO_PUBLIC_API_URL": "https://api.contoh.ac.id"
-      }
+      "environment": "production"
     }
   }
 }
