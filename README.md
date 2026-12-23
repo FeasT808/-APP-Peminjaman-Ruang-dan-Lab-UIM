@@ -7,14 +7,14 @@
 ![Expo](https://img.shields.io/badge/Expo_SDK-58-000020?style=for-the-badge&logo=expo&logoColor=white)
 ![React Native](https://img.shields.io/badge/React_Native-0.88-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
 ![React](https://img.shields.io/badge/React-19-149ECA?style=for-the-badge&logo=react&logoColor=white)
-![Jest](https://img.shields.io/badge/Jest-48_tes-C21325?style=for-the-badge&logo=jest&logoColor=white)
+![Jest](https://img.shields.io/badge/Jest-51_tes-C21325?style=for-the-badge&logo=jest&logoColor=white)
 [![Lisensi MIT](https://img.shields.io/badge/Lisensi-MIT-18794E?style=for-the-badge)](LICENSE)
 
 [Mulai cepat](#mulai-cepat) · [Fitur](#fitur) · [Arsitektur](#arsitektur) · [Build](#build-android) · [Perjalanan praktikum](#perjalanan-praktikum) · [Kolaborasi](#kolaborator) · [Lisensi](#lisensi)
 
 </div>
 
-Kampus Mobile adalah aplikasi Android dan iOS untuk membaca pengumuman dan mengelola agenda kegiatan kampus. Aplikasi ini dibangun bertahap sepanjang mata kuliah Pemrograman Mobile 2, sehingga riwayat commit bisa dibaca sebagai catatan belajar per pertemuan.
+Peminjaman Ruang dan Lab adalah aplikasi React Native dengan Expo Go untuk tugas UAS Pemrograman Mobile 2. Tahap saat ini menyiapkan autentikasi Supabase, pemisahan role mahasiswa/admin, dan keamanan database; fitur peminjaman dan desain layar akan dikembangkan bertahap oleh tim.
 
 ## Fitur
 
@@ -22,28 +22,28 @@ Kampus Mobile adalah aplikasi Android dan iOS untuk membaca pengumuman dan menge
 <tr>
 <td width="50%" valign="top">
 
-### Pengumuman
-Daftar dari REST API, terbaru di atas, dengan layar detail, kerangka muat, pesan galat, tombol coba lagi, dan tarik untuk menyegarkan.
+### Autentikasi
+Masuk memakai akun Supabase Auth yang dibuat melalui dashboard. Sesi disimpan aman di perangkat.
 
 </td>
 <td width="50%" valign="top">
 
-### Agenda
-Daftar menurut tanggal terdekat, detail, form tambah dengan validasi, dan favorit yang tetap tersimpan setelah aplikasi ditutup.
+### Pemisahan role
+Role mahasiswa/admin dibaca dari tabel `profiles`; kerangka halaman mengikuti role dari database.
 
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
 
-### Profil dan sesi
-Masuk dengan NPM (simulasi), ubah profil, lalu keluar. Sesi tersimpan di perangkat.
+### Database
+Migrasi Supabase menyiapkan profil, ruang, peminjaman, constraint, trigger, dan RLS.
 
 </td>
 <td width="50%" valign="top">
 
-### Tampilan
-Tema terang dan gelap, design token terpusat, serta animasi yang memperhatikan pengaturan kurangi gerak.
+### Tahap berikutnya
+Daftar ruang, pengajuan/persetujuan, validasi fitur, dan desain layar belum dibuat.
 
 </td>
 </tr>
@@ -51,61 +51,39 @@ Tema terang dan gelap, design token terpusat, serta animasi yang memperhatikan p
 
 ## Mulai cepat
 
-Siapkan Node.js 22.13 atau lebih baru (seri 22), atau 24.3 ke atas, serta ponsel dengan Expo Go yang mendukung SDK 58. Ponsel dan laptop harus berada di jaringan Wi-Fi yang sama.
+Siapkan Node.js 22.13 atau lebih baru (seri 22), atau 24.3 ke atas, serta ponsel dengan Expo Go yang mendukung SDK 58.
 
-**1. Jalankan REST API** (terminal pertama)
+**1. Konfigurasikan Supabase.** Ikuti panduan [setup Supabase](pm2-ikon-app/docs/SUPABASE.md), salin `.env.example` menjadi `.env`, lalu isi URL project dan publishable key tim.
 
 ```bash
-git clone https://github.com/ahmadngiliyun00/praktik-pm2-2627.git
-cd praktik-pm2-2627/pm2-api
+cd praktik-pm2-2627/pm2-ikon-app
 npm install
 npm start
 ```
 
-**2. Jalankan aplikasi** (terminal kedua, mulai dari folder `praktik-pm2-2627`)
-
-```bash
-cd pm2-ikon-app
-npm install
-cp .env.example .env
-npm start
-```
-
-Sebelum `npm start`, isi `.env` dengan alamat IP laptop Anda:
-
-```dotenv
-EXPO_PUBLIC_API_URL=http://192.168.1.10:3000
-```
-
-> [!IMPORTANT]
-> Jangan memakai `localhost`. Di ponsel, `localhost` berarti ponsel itu sendiri.
-
-**3. Masuk.** Pindai kode QR, lalu masukkan NPM yang ada pada bagian `profile` di [`pm2-api/db.json`](pm2-api/db.json).
+**2. Masuk.** Pindai kode QR Expo Go dan gunakan akun yang dibuat admin di Supabase Dashboard.
 
 ## Arsitektur
 
-Layar tidak pernah memanggil `fetch` langsung. Data selalu lewat hook dan lapisan layanan.
+Layar tidak memanggil Supabase secara langsung. Autentikasi dan akses data melalui context, hook, dan service.
 
 ```mermaid
 flowchart LR
-    S[screens] --> H[hooks dan contexts]
-    H --> L[services/api.js]
-    L --> A[(pm2-api<br>json-server)]
+    S[screens] --> H[contexts dan hooks]
+    H --> L[services/supabase.js]
+    L --> A[(Supabase Auth<br>PostgreSQL dan RLS)]
     S --> C[components]
     T[constants/theme.js] -.-> C
-    H -.-> D[(AsyncStorage)]
+    L -.-> D[(AsyncStorage<br>sesi Auth)]
 ```
 
-Peta navigasi setelah masuk:
+Kerangka role setelah masuk:
 
 ```mermaid
 flowchart TD
-    Login --> Tabs{Tab bawah}
-    Tabs --> P[Pengumuman] --> PD[Detail]
-    Tabs --> G[Agenda] --> GD[Detail agenda]
-    G --> GF[Tambah agenda]
-    Tabs --> K[Katalog UI Kit]
-    Tabs --> R[Profil] --> RE[Edit profil]
+    Login --> Role{profiles.role}
+    Role --> M[Kerangka mahasiswa]
+    Role --> A[Kerangka admin]
 ```
 
 Aturan lengkapnya ada di [ARSITEKTUR.md](pm2-ikon-app/docs/ARSITEKTUR.md).
@@ -115,13 +93,14 @@ Aturan lengkapnya ada di [ARSITEKTUR.md](pm2-ikon-app/docs/ARSITEKTUR.md).
 
 ```text
 .
-├── pm2-api/            REST API lokal (json-server, data di db.json)
+├── pm2-api/            Starter REST API lama, bukan backend utama
 └── pm2-ikon-app/       Aplikasi Expo
     ├── screens/        Layar, mengatur data dan aksi
     ├── components/     Komponen tampilan
     ├── hooks/          Pengambilan dan pengolahan data
     ├── contexts/       State global (tema, sesi, profil, agenda, favorit)
-    ├── services/       Semua akses ke REST API
+    ├── services/       Klien Supabase
+    ├── supabase/       Migrasi skema dan RLS
     ├── navigation/     Tab, Stack, dan peta rute
     ├── constants/      Design token dan konfigurasi API
     ├── utils/          Validasi, format, pesan galat
@@ -131,15 +110,13 @@ Aturan lengkapnya ada di [ARSITEKTUR.md](pm2-ikon-app/docs/ARSITEKTUR.md).
 </details>
 
 <details>
-<summary><b>Endpoint API yang dipakai</b></summary>
+<summary><b>Skema Supabase awal</b></summary>
 
-| Metode | Alamat | Kegunaan |
-|---|---|---|
-| GET | `/profile` | Ambil profil |
-| PUT | `/profile` | Ganti data profil |
-| GET | `/announcements?_sort=-tanggal` | Pengumuman, terbaru di atas |
-| GET | `/agendas?_sort=tanggal` | Agenda, tanggal terdekat di atas |
-| POST | `/agendas` | Tambah agenda |
+| Tabel | Kegunaan |
+|---|---|
+| `profiles` | Profil dan role akun Auth |
+| `ruang` | Data ruang yang dapat dipinjam |
+| `peminjaman` | Pengajuan dan status peminjaman |
 
 </details>
 
@@ -151,7 +128,7 @@ Jalankan dari folder `pm2-ikon-app`.
 |---|---|
 | `npm start` | Server pengembangan Expo |
 | `npm run android` / `npm run ios` | Buka langsung di Android atau iOS |
-| `npm test` | 48 tes unit (validasi, format, pesan galat, layanan API) |
+| `npm test` | 51 tes unit |
 | `npm run doctor` | Periksa dependensi dan konfigurasi |
 | `npm run bundle:uji` | Uji bundel Android |
 | `npm run build:apk` | APK lewat EAS (profil `preview`) |
@@ -159,12 +136,12 @@ Jalankan dari folder `pm2-ikon-app`.
 
 ## Build Android
 
-| Profil | Hasil | Alamat API | HTTP tanpa enkripsi |
-|---|---|---|---|
-| `preview` | APK | jaringan lokal | diizinkan |
-| `production` | AAB | HTTPS | diblokir |
+| Profil | Hasil | Environment EAS |
+|---|---|---|
+| `preview` | APK | `preview` |
+| `production` | AAB | `production` |
 
-Alamat tiap profil diatur di [`eas.json`](pm2-ikon-app/eas.json). Ganti contoh `https://api.contoh.ac.id` dengan server Anda sebelum membuat build produksi. Urutan pemeriksaan sebelum build ada di [RILIS.md](pm2-ikon-app/docs/RILIS.md).
+Atur `EXPO_PUBLIC_SUPABASE_URL` dan `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` pada environment EAS yang sesuai sebelum build. Urutan pemeriksaan sebelum build ada di [RILIS.md](pm2-ikon-app/docs/RILIS.md).
 
 ## Perjalanan praktikum
 
