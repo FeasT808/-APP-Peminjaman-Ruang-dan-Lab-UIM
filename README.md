@@ -7,14 +7,14 @@
 ![Expo](https://img.shields.io/badge/Expo_SDK-58-000020?style=for-the-badge&logo=expo&logoColor=white)
 ![React Native](https://img.shields.io/badge/React_Native-0.88-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
 ![React](https://img.shields.io/badge/React-19-149ECA?style=for-the-badge&logo=react&logoColor=white)
-![Jest](https://img.shields.io/badge/Jest-51_tes-C21325?style=for-the-badge&logo=jest&logoColor=white)
+![Jest](https://img.shields.io/badge/Jest-60_tes-C21325?style=for-the-badge&logo=jest&logoColor=white)
 [![Lisensi MIT](https://img.shields.io/badge/Lisensi-MIT-18794E?style=for-the-badge)](LICENSE)
 
 [Mulai cepat](#mulai-cepat) · [Fitur](#fitur) · [Arsitektur](#arsitektur) · [Build](#build-android) · [Perjalanan praktikum](#perjalanan-praktikum) · [Kolaborasi](#kolaborator) · [Lisensi](#lisensi)
 
 </div>
 
-Peminjaman Ruang dan Lab adalah aplikasi React Native dengan Expo Go untuk tugas UAS Pemrograman Mobile 2. Tahap saat ini menyiapkan autentikasi Supabase, pemisahan role mahasiswa/admin, dan keamanan database; fitur peminjaman dan desain layar akan dikembangkan bertahap oleh tim.
+Peminjaman Ruang dan Lab adalah aplikasi React Native dengan Expo Go untuk tugas UAS Pemrograman Mobile 2. Aplikasi menggunakan Supabase untuk autentikasi dan database. Mahasiswa dapat memeriksa ketersediaan dan mengajukan ruang; admin dapat mengelola data ruang dan jam operasionalnya.
 
 ## Fitur
 
@@ -29,7 +29,7 @@ Masuk memakai akun Supabase Auth yang dibuat melalui dashboard. Sesi disimpan am
 <td width="50%" valign="top">
 
 ### Pemisahan role
-Role mahasiswa/admin dibaca dari tabel `profiles`; kerangka halaman mengikuti role dari database.
+Role mahasiswa/admin dibaca dari tabel `profiles`; ringkasan dashboard mengikuti role dari database.
 
 </td>
 </tr>
@@ -37,13 +37,21 @@ Role mahasiswa/admin dibaca dari tabel `profiles`; kerangka halaman mengikuti ro
 <td width="50%" valign="top">
 
 ### Database
-Migrasi Supabase menyiapkan profil, ruang, peminjaman, constraint, trigger, dan RLS.
+Migrasi Supabase menyiapkan profil, ruang, jadwal operasional, peminjaman, validasi, dan RLS.
 
 </td>
 <td width="50%" valign="top">
 
+### Dashboard
+Tab Ruangan memeriksa slot berdasarkan hari dan jam; mahasiswa punya dashboard ringkasan sendiri, admin punya tab Kelola Ruang.
+
+</td>
+</tr>
+<tr>
+<td colspan="2" valign="top">
+
 ### Tahap berikutnya
-Daftar ruang, pengajuan/persetujuan, validasi fitur, dan desain layar belum dibuat.
+Alur persetujuan admin, pembatalan pengajuan, dan riwayat peminjaman lengkap akan dikembangkan bertahap.
 
 </td>
 </tr>

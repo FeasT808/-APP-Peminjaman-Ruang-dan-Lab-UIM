@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import {
   ActivityIndicator,
   RefreshControl,
@@ -8,13 +8,10 @@ import {
   View,
 } from 'react-native';
 import AppBadge from '../components/AppBadge';
-import AppButton from '../components/AppButton';
 import AppCard from '../components/AppCard';
 import ErrorBanner from '../components/ErrorBanner';
 import StateMessage from '../components/StateMessage';
-import ThemeToggleButton from '../components/ThemeToggleButton';
 import { SPACING, TYPOGRAPHY } from '../constants/theme';
-import { useSession } from '../contexts/SessionContext';
 import { useTheme } from '../contexts/ThemeContext';
 import useHomeDashboard from '../hooks/useHomeDashboard';
 import { formatTanggal } from '../utils/format';
@@ -29,24 +26,8 @@ const STATUS = {
 export default function RoleHomeScreen({ profile }) {
   const { colors } = useTheme();
   const styles = useMemo(() => makeStyles(colors), [colors]);
-  const { logout } = useSession();
-  const [logoutError, setLogoutError] = useState('');
-  const [loggingOut, setLoggingOut] = useState(false);
-  const isAdmin = profile.role === 'admin';
   const { dashboard, status, error, refreshing, reload, refresh } =
     useHomeDashboard(profile.id, profile.role);
-
-  const keluar = async () => {
-    setLogoutError('');
-    setLoggingOut(true);
-    try {
-      await logout();
-    } catch (logoutError) {
-      setLogoutError(logoutError.message || 'Gagal keluar dari akun.');
-    } finally {
-      setLoggingOut(false);
-    }
-  };
 
   const bookings = dashboard?.bookings ?? [];
   const refreshError = status === 'success' ? error : '';
@@ -66,26 +47,21 @@ export default function RoleHomeScreen({ profile }) {
     >
       <View style={styles.topBar}>
         <View style={styles.brand}>
-          <Text style={styles.eyebrow}>PEMINJAMAN RUANG & LAB</Text>
-          <Text style={styles.greeting}>Selamat datang,</Text>
+          <Text style={styles.eyebrow}>DASHBOARD SAYA</Text>
+          <Text style={styles.greeting}>Selamat datang kembali,</Text>
           <Text style={styles.name}>{profile.nama}</Text>
           <AppBadge
-            label={isAdmin ? 'Admin' : 'Mahasiswa'}
+            label="Mahasiswa"
             variant="primary"
             style={styles.roleBadge}
           />
         </View>
-        <ThemeToggleButton />
       </View>
 
       <AppCard variant="filled" style={styles.welcomeCard}>
-        <Text style={styles.welcomeTitle}>
-          {isAdmin ? 'Ringkasan pengelolaan' : 'Ringkasan peminjaman'}
-        </Text>
+        <Text style={styles.welcomeTitle}>Ringkasan peminjaman</Text>
         <Text style={styles.welcomeText}>
-          {isAdmin
-            ? 'Pantau ruang aktif dan pengajuan yang perlu diproses.'
-            : 'Pantau ketersediaan ruang dan status pengajuan peminjamanmu.'}
+          Pantau pengajuan dan riwayat peminjamanmu.
         </Text>
       </AppCard>
 
@@ -114,19 +90,15 @@ export default function RoleHomeScreen({ profile }) {
             </AppCard>
             <AppCard style={styles.statCard}>
               <Text style={styles.statValue}>{dashboard.pendingCount}</Text>
-              <Text style={styles.statLabel}>
-                {isAdmin ? 'Perlu diproses' : 'Menunggu'}
-              </Text>
+              <Text style={styles.statLabel}>Menunggu</Text>
             </AppCard>
           </View>
 
           <View style={styles.sectionHeading}>
             <Text style={styles.sectionTitle}>
-              {isAdmin ? 'Pengajuan menunggu' : 'Peminjaman terbaru'}
+              Peminjaman terbaru
             </Text>
-            <Text style={styles.muted}>
-              {isAdmin ? 'Perlu tindak lanjut' : 'Milik akun ini'}
-            </Text>
+            <Text style={styles.muted}>Milik akun ini</Text>
           </View>
 
           {bookings.length ? (
@@ -154,28 +126,13 @@ export default function RoleHomeScreen({ profile }) {
           ) : (
             <StateMessage
               icon="calendar-xmark"
-              title={
-                isAdmin ? 'Tidak ada pengajuan baru' : 'Belum ada peminjaman'
-              }
-              message={
-                isAdmin
-                  ? 'Pengajuan yang menunggu persetujuan akan tampil di sini.'
-                  : 'Pengajuan yang kamu buat akan tampil di sini.'
-              }
+              title="Belum ada peminjaman"
+              message="Pengajuan yang kamu buat akan tampil di sini."
             />
           )}
         </>
       )}
 
-      <ErrorBanner message={logoutError} />
-      <AppButton
-        title="Keluar"
-        icon="right-from-bracket"
-        variant="outline"
-        onPress={keluar}
-        loading={loggingOut}
-        disabled={loggingOut}
-      />
     </ScrollView>
   );
 }

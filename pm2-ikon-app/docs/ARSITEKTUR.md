@@ -26,7 +26,7 @@
 | Jenis | Tempat | Contoh |
 |---|---|---|
 | Lokal | useState | isi input form |
-| Server | hooks/services | data ruang dan peminjaman dari Supabase |
+| Server | hooks/services | ketersediaan ruang, jadwal operasional, dan peminjaman dari Supabase |
 | Global | Context | tema, sesi Auth, profil dan role |
 | Persisten | Supabase Auth | sesi pengguna di perangkat |
 
@@ -36,7 +36,7 @@
 |---|---|---|
 | Tes unit | folder __tests__ | Logika murni dan konfigurasi tanpa server |
 | Kredensial klien | .env dan EAS environment | URL dan publishable key Supabase |
-| Migrasi database | supabase/migrations/ | Skema, constraint, trigger, dan policy RLS |
+| Migrasi database | supabase/migrations/ | Skema, jam operasional, RPC ketersediaan, constraint, trigger, dan RLS |
 | Profil build | eas.json | konfigurasi build Android |
 
 ## Batas keamanan

@@ -1,19 +1,49 @@
 // navigation/MainApp.js
-// Pertemuan 10: pintu masuk navigasi setelah pengguna login.
-// Pertemuan 13: AgendaProvider ikut membungkus navigator.
-// ProfileProvider membungkus navigator agar semua layar memakai
-// data profil yang sama, dan tema navigasi mengikuti ThemeContext.
-
 import { useMemo } from 'react';
+import { Alert, View, StyleSheet } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
-import MainTabs from './MainTabs';
-import { AgendaProvider } from '../contexts/AgendaContext';
-import { FavoritProvider } from '../contexts/FavoritContext';
-import { ProfileProvider } from '../contexts/ProfileContext';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import HeaderIconButton from '../components/HeaderIconButton';
+import TabIcon from '../components/TabIcon';
+import ThemeToggleButton from '../components/ThemeToggleButton';
+import AdminRoomsScreen from '../screens/AdminRoomsScreen';
+import RoleHomeScreen from '../screens/RoleHomeScreen';
+import RoomAvailabilityScreen from '../screens/RoomAvailabilityScreen';
+import { useSession } from '../contexts/SessionContext';
 import { useTheme } from '../contexts/ThemeContext';
 import { makeNavigationTheme } from './navigationTheme';
 
-export default function MainApp() {
+const Tab = createBottomTabNavigator();
+
+function HeaderActions() {
+  const { logout } = useSession();
+
+  const keluar = async () => {
+    try {
+      await logout();
+    } catch (error) {
+      Alert.alert('Gagal keluar', error.message || 'Silakan coba lagi.');
+    }
+  };
+
+  return (
+    <View style={styles.headerActions}>
+      <ThemeToggleButton />
+      <HeaderIconButton
+        icon="right-from-bracket"
+        accessibilityLabel="Keluar"
+        onPress={keluar}
+      />
+    </View>
+  );
+}
+
+function StudentDashboardScreen() {
+  const { profile } = useSession();
+  return <RoleHomeScreen profile={profile} />;
+}
+
+export default function MainApp({ profile }) {
   const { colors, isDark } = useTheme();
   const theme = useMemo(
     () => makeNavigationTheme(colors, isDark),
@@ -21,14 +51,56 @@ export default function MainApp() {
   );
 
   return (
-    <ProfileProvider>
-      <AgendaProvider>
-        <FavoritProvider>
-          <NavigationContainer theme={theme}>
-            <MainTabs />
-          </NavigationContainer>
-        </FavoritProvider>
-      </AgendaProvider>
-    </ProfileProvider>
+    <NavigationContainer theme={theme}>
+      <Tab.Navigator
+        initialRouteName="Ruangan"
+        screenOptions={{
+          headerRight: () => <HeaderActions />,
+          headerTitleAlign: 'left',
+          headerShadowVisible: false,
+          tabBarActiveTintColor: colors.primary,
+          tabBarInactiveTintColor: colors.muted,
+        }}
+      >
+        <Tab.Screen
+          name="Ruangan"
+          component={RoomAvailabilityScreen}
+          options={{
+            title: 'Pilih Ruangan',
+            tabBarLabel: 'Ruangan',
+            tabBarIcon: (props) => <TabIcon name="door-open" {...props} />,
+          }}
+        />
+        {profile.role === 'admin' ? (
+          <Tab.Screen
+            name="Kelola Ruang"
+            component={AdminRoomsScreen}
+            options={{
+              title: 'Kelola Ruang',
+              tabBarLabel: 'Kelola',
+              tabBarIcon: (props) => <TabIcon name="building" {...props} />,
+            }}
+          />
+        ) : (
+          <Tab.Screen
+            name="Dashboard Saya"
+            component={StudentDashboardScreen}
+            options={{
+              title: 'Dashboard Saya',
+              tabBarLabel: 'Dashboard',
+              tabBarIcon: (props) => <TabIcon name="chart-line" {...props} />,
+            }}
+          />
+        )}
+      </Tab.Navigator>
+    </NavigationContainer>
   );
 }
+
+const styles = StyleSheet.create({
+  headerActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginRight: 8,
+  },
+});

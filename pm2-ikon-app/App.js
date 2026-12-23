@@ -7,8 +7,8 @@ import { StatusBar } from 'expo-status-bar';
 import { ThemeProvider, useTheme } from './contexts/ThemeContext';
 import { SessionProvider, useSession } from './contexts/SessionContext';
 import LoginScreen from './screens/LoginScreen';
-import RoleHomeScreen from './screens/RoleHomeScreen';
 import SessionIssueScreen from './screens/SessionIssueScreen';
+import MainApp from './navigation/MainApp';
  
 export default function App() {
   return (
@@ -47,7 +47,7 @@ function Root() {
   } else if (profileError || !profile) {
     content = <SessionIssueScreen />;
   } else {
-    content = <RoleHomeScreen profile={profile} />;
+    content = <MainApp profile={profile} />;
   }
  
   return (
