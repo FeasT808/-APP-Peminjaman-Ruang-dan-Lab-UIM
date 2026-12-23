@@ -13,8 +13,10 @@ Untuk build EAS, tambahkan kedua environment variable itu pada environment EAS y
 ## Menyiapkan database dan akun
 
 1. Jalankan `supabase/migrations/20261223000000_initial_schema.sql` melalui SQL Editor project tim.
-2. Buat akun mahasiswa dan admin melalui **Authentication > Users** di dashboard. Trigger akan membuat baris `profiles` baru dengan role `mahasiswa`.
-3. Tetapkan role admin secara manual melalui SQL Editor setelah memperoleh UUID akun:
+2. Pastikan provider **Email** aktif dan pendaftaran pengguna baru tidak dinonaktifkan di pengaturan Auth Supabase.
+3. Di aplikasi, pilih **Belum punya akun? Daftar**, isi email dan kata sandi (minimal 6 karakter), lalu konfirmasi kata sandi. Jika konfirmasi email diaktifkan di Supabase, buka tautan konfirmasi yang dikirim ke email sebelum masuk. Jika konfirmasi dinonaktifkan, aplikasi langsung masuk setelah pendaftaran berhasil.
+4. Trigger database otomatis membuat profil pendaftar baru dengan role `mahasiswa`. Anggota tim dapat menggunakan email masing-masing; mereka tidak perlu berbagi akun.
+5. Tetapkan role admin secara manual melalui SQL Editor setelah memperoleh UUID akun:
 
    ```sql
    update public.profiles
@@ -23,7 +25,7 @@ Untuk build EAS, tambahkan kedua environment variable itu pada environment EAS y
    ```
 
    Jangan menambahkan pilihan pendaftaran admin di aplikasi. Pengguna tidak dapat mengubah kolom role miliknya sendiri melalui klien.
-4. Tambahkan ruang melalui dashboard Supabase sesuai kebutuhan tim. Migration sengaja tidak memasukkan data ruang dummy.
+6. Tambahkan ruang melalui dashboard Supabase sesuai kebutuhan tim. Migration sengaja tidak memasukkan data ruang dummy.
 
 Mahasiswa hanya dapat membaca ruang aktif dan pengajuan miliknya sendiri. Admin dapat membaca seluruh pengajuan dan mengubah status pengajuan yang masih menunggu. Constraint database menolak waktu selesai yang tidak valid dan jadwal yang bertabrakan pada ruang yang sama untuk peminjaman yang disetujui.
 

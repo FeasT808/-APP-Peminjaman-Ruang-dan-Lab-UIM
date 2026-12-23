@@ -81,6 +81,18 @@ export function SessionProvider({ children }) {
     if (error) throw error;
   }, []);
 
+  const register = useCallback(async (email, password) => {
+    if (!supabase) throw new Error(supabaseConfigError);
+
+    const { data, error } = await supabase.auth.signUp({
+      email: email.trim(),
+      password,
+    });
+    if (error) throw error;
+
+    return !data.session;
+  }, []);
+
   const logout = useCallback(async () => {
     if (!supabase) throw new Error(supabaseConfigError);
 
@@ -97,6 +109,7 @@ export function SessionProvider({ children }) {
       profileError,
       supabaseConfigError,
       login,
+      register,
       logout,
     }),
     [
@@ -106,6 +119,7 @@ export function SessionProvider({ children }) {
       profileLoading,
       profileError,
       login,
+      register,
       logout,
     ],
   );
