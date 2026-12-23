@@ -19,6 +19,7 @@ export default function LoginScreen() {
   const { login, register, supabaseConfigError } = useSession();
  
   const [email, setEmail] = useState('');
+  const [nama, setNama] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [isRegistering, setIsRegistering] = useState(false);
@@ -27,6 +28,7 @@ export default function LoginScreen() {
   const [serverError, setServerError] = useState('');
   const [notice, setNotice] = useState('');
  
+  const namaError = isRegistering ? required(nama, 'Nama lengkap') : '';
   const emailError = required(email, 'Email') || isEmail(email);
   const passwordError =
     required(password, 'Kata sandi') ||
@@ -40,13 +42,15 @@ export default function LoginScreen() {
  
   const submit = async () => {
     setTouched(true);
-    if (emailError || passwordError || confirmPasswordError) return;
+    if (namaError || emailError || passwordError || confirmPasswordError) {
+      return;
+    }
     setLoading(true);
     setServerError('');
     setNotice('');
     try {
       if (isRegistering) {
-        const needsEmailConfirmation = await register(email, password);
+        const needsEmailConfirmation = await register(email, password, nama);
         if (needsEmailConfirmation) {
           setNotice(
             'Jika pendaftaran berhasil, periksa email untuk tautan konfirmasi. Setelah dikonfirmasi, silakan masuk.',
@@ -95,7 +99,7 @@ export default function LoginScreen() {
         </Text>
         <Text style={styles.subtitle}>
           {isRegistering
-            ? 'Buat akun dengan email dan kata sandi.'
+            ? 'Daftar dengan nama lengkap, email, dan kata sandi.'
             : 'Masuk menggunakan email dan kata sandi.'}
         </Text>
  
@@ -103,6 +107,21 @@ export default function LoginScreen() {
         <ErrorBanner message={serverError} />
         {notice ? <Text style={styles.notice}>{notice}</Text> : null}
  
+        {isRegistering ? (
+          <AppInput
+            label="Nama Lengkap"
+            icon="user"
+            placeholder="Nama sesuai identitas mahasiswa"
+            value={nama}
+            onChangeText={setNama}
+            onBlur={() => setTouched(true)}
+            error={touched ? namaError : ''}
+            autoCapitalize="words"
+            autoCorrect={false}
+            maxLength={50}
+          />
+        ) : null}
+
         <AppInput
           label="Email"
           icon="envelope"

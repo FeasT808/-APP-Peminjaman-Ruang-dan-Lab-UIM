@@ -81,12 +81,15 @@ export function SessionProvider({ children }) {
     if (error) throw error;
   }, []);
 
-  const register = useCallback(async (email, password) => {
+  const register = useCallback(async (email, password, nama) => {
     if (!supabase) throw new Error(supabaseConfigError);
 
     const { data, error } = await supabase.auth.signUp({
       email: email.trim(),
       password,
+      options: {
+        data: { nama: nama.trim() },
+      },
     });
     if (error) throw error;
 
