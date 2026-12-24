@@ -14,6 +14,7 @@ import AppCard from '../components/AppCard';
 import ConfirmationModal from '../components/ConfirmationModal';
 import ErrorBanner from '../components/ErrorBanner';
 import StateMessage from '../components/StateMessage';
+import { getRoomTypeIcon } from '../constants/roomTypes';
 import { SPACING, TYPOGRAPHY } from '../constants/theme';
 import { useTheme } from '../contexts/ThemeContext';
 import { useSession } from '../contexts/SessionContext';
@@ -162,7 +163,7 @@ export default function RoleHomeScreen({ profile }) {
                   key={booking.id}
                   title={booking.ruang?.nama ?? 'Ruang'}
                   subtitle={formatTanggal(booking.tanggal)}
-                  icon="door-open"
+                  icon={getRoomTypeIcon(booking.ruang?.jenis)}
                   right={
                     <AppBadge label={badge.label} variant={badge.variant} />
                   }

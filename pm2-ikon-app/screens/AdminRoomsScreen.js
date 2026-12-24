@@ -6,6 +6,7 @@ import AppCard from '../components/AppCard';
 import AppInput from '../components/AppInput';
 import ErrorBanner from '../components/ErrorBanner';
 import StateMessage from '../components/StateMessage';
+import { getRoomTypeIcon } from '../constants/roomTypes';
 import { SPACING, TYPOGRAPHY } from '../constants/theme';
 import { useSession } from '../contexts/SessionContext';
 import { useTheme } from '../contexts/ThemeContext';
@@ -378,7 +379,7 @@ export default function AdminRoomsScreen() {
                 key={room.id}
                 title={room.nama}
                 subtitle={`${room.kampus} · maksimal ${room.kapasitas} orang`}
-                icon="door-open"
+                icon={getRoomTypeIcon(room.jenis)}
                 right={
                   <AppBadge
                     label={room.aktif ? 'Aktif' : 'Nonaktif'}

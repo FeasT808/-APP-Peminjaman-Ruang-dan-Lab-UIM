@@ -35,6 +35,9 @@ describe('services/adminBookings', () => {
       ascending: true,
     });
     expect(query.select.mock.calls[0][0]).toContain('profiles(nama)');
+    expect(query.select.mock.calls[0][0]).toContain(
+      'ruang(nama, kampus, jenis, kapasitas, lokasi)',
+    );
   });
 
   test('hanya mengubah status pengajuan yang masih menunggu', async () => {

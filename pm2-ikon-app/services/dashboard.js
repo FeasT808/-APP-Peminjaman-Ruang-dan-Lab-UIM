@@ -1,7 +1,7 @@
 import { supabase, supabaseConfigError } from './supabase';
 
 const BOOKING_FIELDS =
-  'id, tanggal, jam_mulai, jam_selesai, status, catatan_admin, jumlah_peserta, ruang(nama)';
+  'id, tanggal, jam_mulai, jam_selesai, status, catatan_admin, jumlah_peserta, ruang(nama, jenis)';
 
 export async function getHomeDashboard(userId, role) {
   if (!supabase) throw new Error(supabaseConfigError);

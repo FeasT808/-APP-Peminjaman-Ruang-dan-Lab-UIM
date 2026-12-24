@@ -15,6 +15,7 @@ import AppInput from '../components/AppInput';
 import ConfirmationModal from '../components/ConfirmationModal';
 import ErrorBanner from '../components/ErrorBanner';
 import StateMessage from '../components/StateMessage';
+import { getRoomTypeIcon } from '../constants/roomTypes';
 import { SPACING, TYPOGRAPHY } from '../constants/theme';
 import { useSession } from '../contexts/SessionContext';
 import { useTheme } from '../contexts/ThemeContext';
@@ -168,7 +169,7 @@ export default function AdminBookingsScreen() {
                   subtitle={`${room?.kampus ?? 'Kampus'} · ${formatTanggal(
                     booking.tanggal,
                   )}`}
-                  icon="clipboard-list"
+                  icon={getRoomTypeIcon(room?.jenis)}
                   right={<AppBadge label="Menunggu" variant="warning" />}
                 >
                   <Text style={styles.detail}>

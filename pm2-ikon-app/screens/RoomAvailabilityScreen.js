@@ -15,6 +15,11 @@ import AppInput from '../components/AppInput';
 import ErrorBanner from '../components/ErrorBanner';
 import StateMessage from '../components/StateMessage';
 import { SPACING, TYPOGRAPHY } from '../constants/theme';
+import {
+  getRoomTypeIcon,
+  getRoomTypeLabel,
+  ROOM_TYPES,
+} from '../constants/roomTypes';
 import { useSession } from '../contexts/SessionContext';
 import { useTheme } from '../contexts/ThemeContext';
 import useRoomAvailability from '../hooks/useRoomAvailability';
@@ -23,18 +28,6 @@ import { formatTanggal } from '../utils/format';
 import { getDefaultRoomSlot, validateRoomSlot } from '../utils/roomSlot';
 import { matchesRoomSearch } from '../utils/roomSearch';
 import { isJam, isTanggal } from '../utils/validators';
-
-const JENIS_LABEL = {
-  kelas: 'Kelas',
-  lab: 'Lab',
-  aula: 'Auditorium',
-};
-
-const ROOM_CATEGORIES = [
-  { value: 'kelas', label: 'Kelas', icon: 'chalkboard' },
-  { value: 'lab', label: 'Lab', icon: 'flask' },
-  { value: 'aula', label: 'Auditorium', icon: 'building' },
-];
 
 export default function RoomAvailabilityScreen({ navigation }) {
   const { colors } = useTheme();
@@ -97,9 +90,9 @@ export default function RoomAvailabilityScreen({ navigation }) {
         key={room.id}
         title={room.nama}
         subtitle={`${room.kampus} · ${
-          JENIS_LABEL[room.jenis] ?? room.jenis
+          getRoomTypeLabel(room.jenis)
         } · maksimal ${room.kapasitas} orang`}
-        icon="door-open"
+        icon={getRoomTypeIcon(room.jenis)}
         right={<AppBadge label={badge.label} variant={badge.variant} />}
       >
         <Text style={styles.roomLocation}>{room.lokasi}</Text>
@@ -217,7 +210,7 @@ export default function RoomAvailabilityScreen({ navigation }) {
           ) : (
             <View style={styles.categorySection}>
               <Text style={styles.sectionTitle}>Pilih tipe ruangan</Text>
-              {ROOM_CATEGORIES.map((category) => (
+              {ROOM_TYPES.map((category) => (
                 <AppCard
                   key={category.value}
                   title={category.label}
@@ -263,7 +256,9 @@ export default function RoomAvailabilityScreen({ navigation }) {
           ) : categoryRooms.length === 0 ? (
             <StateMessage
               icon="door-closed"
-              title={`Belum ada ${JENIS_LABEL[selectedType].toLowerCase()}`}
+              title={`Belum ada ${getRoomTypeLabel(
+                selectedType,
+              ).toLowerCase()}`}
               message="Belum ada ruang aktif untuk tipe ini."
             />
           ) : matchingRooms.length === 0 ? (

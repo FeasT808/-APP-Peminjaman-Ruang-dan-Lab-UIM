@@ -39,7 +39,7 @@ describe('getHomeDashboard', () => {
           const result =
             query.table === 'ruang'
               ? global.dashboardResults.rooms
-              : query.fields.includes('ruang(nama)')
+              : query.fields.includes('ruang(nama, jenis)')
                 ? global.dashboardResults.bookings
                 : global.dashboardResults.pending;
           return Promise.resolve(result).then(resolve, reject);
@@ -51,7 +51,7 @@ describe('getHomeDashboard', () => {
   test('membatasi ringkasan dan daftar peminjaman mahasiswa ke pemiliknya', async () => {
     const result = await getHomeDashboard('student-1', 'mahasiswa');
     const bookingQuery = global.dashboardQueries.find((query) =>
-      query.fields.includes('ruang(nama)'),
+      query.fields.includes('ruang(nama, jenis)'),
     );
     const pendingQuery = global.dashboardQueries.find(
       (query) => query.fields === 'id',
@@ -63,6 +63,7 @@ describe('getHomeDashboard', () => {
       bookings: [{ id: 'booking-1' }],
     });
     expect(bookingQuery.fields).toContain('catatan_admin');
+    expect(bookingQuery.fields).toContain('ruang(nama, jenis)');
     expect(bookingQuery.filters).toContainEqual(['user_id', 'student-1']);
     expect(pendingQuery.filters).toEqual([
       ['status', 'menunggu'],
@@ -73,7 +74,7 @@ describe('getHomeDashboard', () => {
   test('menampilkan pengajuan menunggu untuk admin tanpa filter pemilik', async () => {
     await getHomeDashboard('admin-1', 'admin');
     const bookingQuery = global.dashboardQueries.find((query) =>
-      query.fields.includes('ruang(nama)'),
+      query.fields.includes('ruang(nama, jenis)'),
     );
     const pendingQuery = global.dashboardQueries.find(
       (query) => query.fields === 'id',
