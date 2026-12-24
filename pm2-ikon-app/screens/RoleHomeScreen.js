@@ -32,7 +32,7 @@ export default function RoleHomeScreen({ profile }) {
 
   const bookings = dashboard?.bookings ?? [];
   const refreshError =
-    status === 'success'
+    status === 'success' && error
       ? getErrorMessage(
           error,
           'Ringkasan gagal diperbarui. Periksa koneksi lalu coba lagi.',
@@ -65,7 +65,7 @@ export default function RoleHomeScreen({ profile }) {
         </View>
       </View>
 
-      <AppCard variant="filled" style={styles.welcomeCard}>
+      <AppCard variant="filled" padded={false} style={styles.welcomeCard}>
         <Text style={styles.welcomeTitle}>Ringkasan peminjaman</Text>
         <Text style={styles.welcomeText}>
           Pantau pengajuan dan riwayat peminjamanmu.
@@ -193,13 +193,14 @@ const makeStyles = (colors) =>
     },
     welcomeCard: {
       gap: SPACING.xs,
+      padding: SPACING.md,
     },
     welcomeTitle: {
-      ...TYPOGRAPHY.heading,
+      ...TYPOGRAPHY.label,
       color: colors.dark,
     },
     welcomeText: {
-      ...TYPOGRAPHY.body,
+      ...TYPOGRAPHY.caption,
       color: colors.text,
     },
     loading: {
