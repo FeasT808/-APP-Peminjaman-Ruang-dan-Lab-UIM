@@ -1,8 +1,9 @@
 // navigation/MainApp.js
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Alert, View, StyleSheet } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import ConfirmationModal from '../components/ConfirmationModal';
 import HeaderIconButton from '../components/HeaderIconButton';
 import TabIcon from '../components/TabIcon';
 import ThemeToggleButton from '../components/ThemeToggleButton';
@@ -17,10 +18,14 @@ import { makeNavigationTheme } from './navigationTheme';
 
 const Tab = createBottomTabNavigator();
 
-function HeaderActions() {
+function HeaderActions({ showLogout }) {
   const { logout } = useSession();
+  const [confirmingLogout, setConfirmingLogout] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
 
-  const keluar = async () => {
+  const performLogout = async () => {
+    setConfirmingLogout(false);
+    setLoggingOut(true);
     try {
       await logout();
     } catch (error) {
@@ -28,18 +33,31 @@ function HeaderActions() {
         'Gagal keluar',
         getErrorMessage(error, 'Tidak dapat keluar dari akun. Coba lagi.'),
       );
+      setLoggingOut(false);
     }
   };
 
   return (
-    <View style={styles.headerActions}>
-      <ThemeToggleButton />
-      <HeaderIconButton
-        icon="right-from-bracket"
-        accessibilityLabel="Keluar"
-        onPress={keluar}
-      />
-    </View>
+    <>
+      <View style={styles.headerActions}>
+        <ThemeToggleButton />
+        {showLogout ? (
+          <HeaderIconButton
+            icon="right-from-bracket"
+            accessibilityLabel="Keluar dari akun"
+            onPress={() => setConfirmingLogout(true)}
+          />
+        ) : null}
+      </View>
+      {showLogout ? (
+        <ConfirmationModal
+          visible={confirmingLogout}
+          loading={loggingOut}
+          onCancel={() => setConfirmingLogout(false)}
+          onConfirm={performLogout}
+        />
+      ) : null}
+    </>
   );
 }
 
@@ -60,7 +78,9 @@ export default function MainApp({ profile }) {
       <Tab.Navigator
         initialRouteName="Ruangan"
         screenOptions={{
-          headerRight: () => <HeaderActions />,
+          headerRight: () => (
+            <HeaderActions showLogout={profile.role === 'admin'} />
+          ),
           headerTitleAlign: 'left',
           headerShadowVisible: false,
           tabBarActiveTintColor: colors.primary,

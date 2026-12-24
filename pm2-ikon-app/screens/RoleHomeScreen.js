@@ -1,6 +1,7 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import {
   ActivityIndicator,
+  Alert,
   RefreshControl,
   ScrollView,
   StyleSheet,
@@ -8,11 +9,14 @@ import {
   View,
 } from 'react-native';
 import AppBadge from '../components/AppBadge';
+import AppButton from '../components/AppButton';
 import AppCard from '../components/AppCard';
+import ConfirmationModal from '../components/ConfirmationModal';
 import ErrorBanner from '../components/ErrorBanner';
 import StateMessage from '../components/StateMessage';
 import { SPACING, TYPOGRAPHY } from '../constants/theme';
 import { useTheme } from '../contexts/ThemeContext';
+import { useSession } from '../contexts/SessionContext';
 import useHomeDashboard from '../hooks/useHomeDashboard';
 import { getErrorMessage } from '../utils/errorMessage';
 import { formatTanggal } from '../utils/format';
@@ -27,6 +31,9 @@ const STATUS = {
 export default function RoleHomeScreen({ profile }) {
   const { colors } = useTheme();
   const styles = useMemo(() => makeStyles(colors), [colors]);
+  const { logout } = useSession();
+  const [loggingOut, setLoggingOut] = useState(false);
+  const [showLogoutConfirmation, setShowLogoutConfirmation] = useState(false);
   const { dashboard, status, error, refreshing, reload, refresh } =
     useHomeDashboard(profile.id, profile.role);
 
@@ -39,19 +46,34 @@ export default function RoleHomeScreen({ profile }) {
         )
       : '';
 
+  const performLogout = async () => {
+    setShowLogoutConfirmation(false);
+    setLoggingOut(true);
+    try {
+      await logout();
+    } catch (logoutError) {
+      Alert.alert(
+        'Gagal keluar',
+        getErrorMessage(logoutError, 'Tidak dapat keluar dari akun. Coba lagi.'),
+      );
+      setLoggingOut(false);
+    }
+  };
+
   return (
-    <ScrollView
-      style={styles.screen}
-      contentContainerStyle={styles.content}
-      refreshControl={
-        <RefreshControl
-          refreshing={refreshing}
-          onRefresh={refresh}
-          tintColor={colors.primary}
-          colors={[colors.primary]}
-        />
-      }
-    >
+    <>
+      <ScrollView
+        style={styles.screen}
+        contentContainerStyle={styles.content}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={refresh}
+            tintColor={colors.primary}
+            colors={[colors.primary]}
+          />
+        }
+      >
       <View style={styles.topBar}>
         <View style={styles.brand}>
           <Text style={styles.eyebrow}>DASHBOARD SAYA</Text>
@@ -148,7 +170,24 @@ export default function RoleHomeScreen({ profile }) {
         </>
       )}
 
-    </ScrollView>
+      <AppButton
+        title={loggingOut ? 'Memproses...' : 'Keluar dari akun'}
+        icon="right-from-bracket"
+        variant="outline"
+        fullWidth
+        loading={loggingOut}
+        disabled={loggingOut}
+        onPress={() => setShowLogoutConfirmation(true)}
+      />
+      </ScrollView>
+
+      <ConfirmationModal
+        visible={showLogoutConfirmation}
+        loading={loggingOut}
+        onCancel={() => setShowLogoutConfirmation(false)}
+        onConfirm={performLogout}
+      />
+    </>
   );
 }
 

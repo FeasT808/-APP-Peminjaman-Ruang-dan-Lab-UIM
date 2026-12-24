@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
   RefreshControl,
   ScrollView,
   StyleSheet,
@@ -13,6 +12,7 @@ import AppBadge from '../components/AppBadge';
 import AppButton from '../components/AppButton';
 import AppCard from '../components/AppCard';
 import AppInput from '../components/AppInput';
+import ConfirmationModal from '../components/ConfirmationModal';
 import ErrorBanner from '../components/ErrorBanner';
 import StateMessage from '../components/StateMessage';
 import { SPACING, TYPOGRAPHY } from '../constants/theme';
@@ -32,6 +32,7 @@ export default function AdminBookingsScreen() {
   const [error, setError] = useState('');
   const [refreshing, setRefreshing] = useState(false);
   const [processingId, setProcessingId] = useState(null);
+  const [approvalConfirmation, setApprovalConfirmation] = useState(null);
   const [rejectingId, setRejectingId] = useState(null);
   const [rejectionNote, setRejectionNote] = useState('');
 
@@ -86,19 +87,7 @@ export default function AdminBookingsScreen() {
   };
 
   const confirmApproval = (booking) => {
-    Alert.alert(
-      'Setujui pengajuan?',
-      `Setujui peminjaman ${booking.ruang?.nama ?? 'ruang'} oleh ${
-        booking.profiles?.nama ?? 'mahasiswa'
-      }?`,
-      [
-        { text: 'Batal', style: 'cancel' },
-        {
-          text: 'Setujui',
-          onPress: () => processDecision(booking, 'disetujui'),
-        },
-      ],
-    );
+    setApprovalConfirmation(booking);
   };
 
   const beginRejection = (bookingId) => {
@@ -127,6 +116,7 @@ export default function AdminBookingsScreen() {
   }
 
   return (
+    <>
     <ScrollView
       style={styles.screen}
       contentContainerStyle={styles.content}
@@ -264,6 +254,31 @@ export default function AdminBookingsScreen() {
         </>
       )}
     </ScrollView>
+    <ConfirmationModal
+      visible={Boolean(approvalConfirmation)}
+      loading={Boolean(
+        approvalConfirmation &&
+          processingId === approvalConfirmation.id,
+      )}
+      icon="clipboard-check"
+      title="Setujui pengajuan ini?"
+      message={
+        approvalConfirmation
+          ? `Kamu akan menyetujui peminjaman ${approvalConfirmation.ruang?.nama ?? 'ruang'} oleh ${approvalConfirmation.profiles?.nama ?? 'mahasiswa'}. Pastikan jadwal dan detailnya sudah sesuai.`
+          : ''
+      }
+      cancelLabel="Periksa lagi"
+      confirmLabel="Ya, setujui"
+      confirmVariant="primary"
+      onCancel={() => setApprovalConfirmation(null)}
+      onConfirm={() => {
+        if (!approvalConfirmation) return;
+        const booking = approvalConfirmation;
+        setApprovalConfirmation(null);
+        processDecision(booking, 'disetujui');
+      }}
+    />
+    </>
   );
 }
 
