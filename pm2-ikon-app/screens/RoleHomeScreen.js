@@ -18,6 +18,7 @@ import { SPACING, TYPOGRAPHY } from '../constants/theme';
 import { useTheme } from '../contexts/ThemeContext';
 import { useSession } from '../contexts/SessionContext';
 import useHomeDashboard from '../hooks/useHomeDashboard';
+import { cancelBooking } from '../services/bookings';
 import { getErrorMessage } from '../utils/errorMessage';
 import { formatTanggal } from '../utils/format';
 
@@ -34,6 +35,8 @@ export default function RoleHomeScreen({ profile }) {
   const { logout } = useSession();
   const [loggingOut, setLoggingOut] = useState(false);
   const [showLogoutConfirmation, setShowLogoutConfirmation] = useState(false);
+  const [bookingToCancel, setBookingToCancel] = useState(null);
+  const [cancelingBooking, setCancelingBooking] = useState(false);
   const { dashboard, status, error, refreshing, reload, refresh } =
     useHomeDashboard(profile.id, profile.role);
 
@@ -57,6 +60,24 @@ export default function RoleHomeScreen({ profile }) {
         getErrorMessage(logoutError, 'Tidak dapat keluar dari akun. Coba lagi.'),
       );
       setLoggingOut(false);
+    }
+  };
+
+  const performCancelBooking = async () => {
+    if (!bookingToCancel) return;
+
+    setCancelingBooking(true);
+    try {
+      await cancelBooking(bookingToCancel.id, profile.id);
+      setBookingToCancel(null);
+      await refresh();
+    } catch (cancelError) {
+      Alert.alert(
+        'Gagal membatalkan',
+        getErrorMessage(cancelError, 'Tidak dapat membatalkan pengajuan. Coba lagi.'),
+      );
+    } finally {
+      setCancelingBooking(false);
     }
   };
 
@@ -157,6 +178,15 @@ export default function RoleHomeScreen({ profile }) {
                       Catatan admin: {booking.catatan_admin}
                     </Text>
                   ) : null}
+                  {booking.status === 'menunggu' ? (
+                    <AppButton
+                      title="Batalkan pengajuan"
+                      icon="xmark"
+                      variant="outline"
+                      size="sm"
+                      onPress={() => setBookingToCancel(booking)}
+                    />
+                  ) : null}
                 </AppCard>
               );
             })
@@ -186,6 +216,17 @@ export default function RoleHomeScreen({ profile }) {
         loading={loggingOut}
         onCancel={() => setShowLogoutConfirmation(false)}
         onConfirm={performLogout}
+      />
+      <ConfirmationModal
+        visible={Boolean(bookingToCancel)}
+        loading={cancelingBooking}
+        icon="calendar-xmark"
+        title="Batalkan pengajuan?"
+        message="Pengajuan peminjaman ini akan dibatalkan. Tindakan ini tidak dapat diurungkan."
+        cancelLabel="Jangan batalkan"
+        confirmLabel="Ya, batalkan"
+        onCancel={() => setBookingToCancel(null)}
+        onConfirm={performCancelBooking}
       />
     </>
   );
