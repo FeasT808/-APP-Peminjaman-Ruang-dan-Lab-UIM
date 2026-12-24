@@ -120,6 +120,11 @@ export default function RoleHomeScreen({ profile }) {
                     {'  ·  '}
                     {booking.jumlah_peserta} peserta
                   </Text>
+                  {booking.status === 'ditolak' && booking.catatan_admin ? (
+                    <Text style={styles.rejectionNote}>
+                      Catatan admin: {booking.catatan_admin}
+                    </Text>
+                  ) : null}
                 </AppCard>
               );
             })
@@ -223,5 +228,9 @@ const makeStyles = (colors) =>
     bookingDetail: {
       ...TYPOGRAPHY.body,
       color: colors.text,
+    },
+    rejectionNote: {
+      ...TYPOGRAPHY.caption,
+      color: colors.danger,
     },
   });

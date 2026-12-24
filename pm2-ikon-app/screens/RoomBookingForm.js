@@ -86,7 +86,7 @@ export default function RoomBookingForm({
       />
       <AppCard
         title={room.nama}
-        subtitle={`${room.gedung} · kapasitas maksimal ${room.kapasitas} orang`}
+        subtitle={`${room.kampus} · kapasitas maksimal ${room.kapasitas} orang`}
         icon="door-open"
       >
         <Text style={styles.detail}>

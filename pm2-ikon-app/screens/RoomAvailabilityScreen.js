@@ -21,13 +21,20 @@ import useRoomAvailability from '../hooks/useRoomAvailability';
 import RoomBookingForm from './RoomBookingForm';
 import { formatTanggal } from '../utils/format';
 import { getDefaultRoomSlot, validateRoomSlot } from '../utils/roomSlot';
+import { matchesRoomSearch } from '../utils/roomSearch';
 import { isJam, isTanggal } from '../utils/validators';
 
 const JENIS_LABEL = {
-  kelas: 'Ruang kelas',
-  lab: 'Laboratorium',
-  aula: 'Aula',
+  kelas: 'Kelas',
+  lab: 'Lab',
+  aula: 'Auditorium',
 };
+
+const ROOM_CATEGORIES = [
+  { value: 'kelas', label: 'Kelas', icon: 'chalkboard' },
+  { value: 'lab', label: 'Lab', icon: 'flask' },
+  { value: 'aula', label: 'Auditorium', icon: 'building' },
+];
 
 export default function RoomAvailabilityScreen({ navigation }) {
   const { colors } = useTheme();
@@ -35,6 +42,8 @@ export default function RoomAvailabilityScreen({ navigation }) {
   const { profile } = useSession();
   const focused = useIsFocused();
   const [slot, setSlot] = useState(getDefaultRoomSlot);
+  const [selectedType, setSelectedType] = useState(null);
+  const [searchQuery, setSearchQuery] = useState('');
   const [bookingRoom, setBookingRoom] = useState(null);
   const slotError = validateRoomSlot(
     slot.tanggal,
@@ -44,7 +53,7 @@ export default function RoomAvailabilityScreen({ navigation }) {
   const { rooms, status, error, refreshing, reload, refresh } =
     useRoomAvailability({
       ...slot,
-      enabled: !slotError,
+      enabled: !slotError && Boolean(selectedType),
       focused,
     });
 
@@ -67,7 +76,13 @@ export default function RoomAvailabilityScreen({ navigation }) {
   const updateSlot = (field) => (value) =>
     setSlot((current) => ({ ...current, [field]: value }));
 
-  const buildings = [...new Set((rooms ?? []).map((room) => room.gedung))];
+  const categoryRooms = (rooms ?? []).filter(
+    (room) => room.jenis === selectedType,
+  );
+  const matchingRooms = categoryRooms.filter((room) =>
+    matchesRoomSearch(room, searchQuery),
+  );
+  const campuses = [...new Set(matchingRooms.map((room) => room.kampus))];
 
   const renderRoom = (room) => {
     const available = room.dalam_jam_operasional && !room.sudah_dipesan;
@@ -81,9 +96,9 @@ export default function RoomAvailabilityScreen({ navigation }) {
       <AppCard
         key={room.id}
         title={room.nama}
-        subtitle={`${JENIS_LABEL[room.jenis] ?? room.jenis} · maksimal ${
-          room.kapasitas
-        } orang`}
+        subtitle={`${room.kampus} · ${
+          JENIS_LABEL[room.jenis] ?? room.jenis
+        } · maksimal ${room.kapasitas} orang`}
         icon="door-open"
         right={<AppBadge label={badge.label} variant={badge.variant} />}
       >
@@ -179,13 +194,50 @@ export default function RoomAvailabilityScreen({ navigation }) {
       ) : (
         <>
           <ErrorBanner message={status === 'success' ? error : ''} />
+          {selectedType ? (
+            <View style={styles.categoryHeading}>
+              <AppButton
+                title="Pilih tipe lain"
+                icon="arrow-left"
+                variant="ghost"
+                onPress={() => setSelectedType(null)}
+              />
+              <Text style={styles.sectionTitle}>
+                Ruangan {JENIS_LABEL[selectedType]}
+              </Text>
+              <AppInput
+                label="Cari nama ruangan atau kampus"
+                icon="magnifying-glass"
+                placeholder="Contoh: Lab Komputer Sekar Kemuning"
+                value={searchQuery}
+                onChangeText={setSearchQuery}
+                autoCapitalize="none"
+              />
+            </View>
+          ) : (
+            <View style={styles.categorySection}>
+              <Text style={styles.sectionTitle}>Pilih tipe ruangan</Text>
+              {ROOM_CATEGORIES.map((category) => (
+                <AppCard
+                  key={category.value}
+                  title={category.label}
+                  subtitle={`Lihat ${category.label.toLowerCase()} yang tersedia`}
+                  icon={category.icon}
+                  onPress={() => {
+                    setSearchQuery('');
+                    setSelectedType(category.value);
+                  }}
+                />
+              ))}
+            </View>
+          )}
           {slotError ? (
             <StateMessage
               icon="calendar-xmark"
               title="Periksa format jadwal"
               message={slotError}
             />
-          ) : status === 'loading' ? (
+          ) : !selectedType ? null : status === 'loading' ? (
             <View style={styles.loading}>
               <ActivityIndicator size="large" color={colors.primary} />
               <Text style={styles.description}>
@@ -208,10 +260,24 @@ export default function RoomAvailabilityScreen({ navigation }) {
               title="Belum ada ruang aktif"
               message="Admin dapat menambahkan ruang melalui tab Kelola Ruang."
             />
+          ) : categoryRooms.length === 0 ? (
+            <StateMessage
+              icon="door-closed"
+              title={`Belum ada ${JENIS_LABEL[selectedType].toLowerCase()}`}
+              message="Belum ada ruang aktif untuk tipe ini."
+            />
+          ) : matchingRooms.length === 0 ? (
+            <StateMessage
+              icon="magnifying-glass"
+              title="Ruangan tidak ditemukan"
+              message="Coba kata kunci nama ruangan atau kampus yang berbeda."
+            />
           ) : (
             <>
-              {buildings.map((building) => {
-                const items = rooms.filter((room) => room.gedung === building);
+              {campuses.map((kampus) => {
+                const items = matchingRooms.filter(
+                  (room) => room.kampus === kampus,
+                );
                 const available = items.filter(
                   (room) =>
                     room.dalam_jam_operasional && !room.sudah_dipesan,
@@ -222,8 +288,8 @@ export default function RoomAvailabilityScreen({ navigation }) {
                 );
 
                 return (
-                  <View key={building} style={styles.buildingSection}>
-                    <Text style={styles.buildingTitle}>{building}</Text>
+                  <View key={kampus} style={styles.buildingSection}>
+                    <Text style={styles.buildingTitle}>{kampus}</Text>
                     {renderRoomSection('Bisa dibooking', available)}
                     {renderRoomSection(
                       'Tidak tersedia pada waktu ini',
@@ -282,6 +348,12 @@ const makeStyles = (colors) =>
     },
     timeField: {
       flex: 1,
+    },
+    categorySection: {
+      gap: SPACING.md,
+    },
+    categoryHeading: {
+      gap: SPACING.xs,
     },
     loading: {
       alignItems: 'center',

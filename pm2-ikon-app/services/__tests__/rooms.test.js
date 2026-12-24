@@ -39,7 +39,7 @@ describe('services/rooms', () => {
     await saveRoom({
       id: null,
       nama: 'Lab IoT',
-      gedung: 'Gedung Utama',
+      kampus: 'Kampus 1 Sekar Kemuning',
       jenis: 'lab',
       kapasitas: 8,
       lokasi: 'Lantai 2',
@@ -50,7 +50,7 @@ describe('services/rooms', () => {
     expect(supabase.rpc).toHaveBeenCalledWith('save_room_with_hours', {
       p_room_id: null,
       p_nama: 'Lab IoT',
-      p_gedung: 'Gedung Utama',
+      p_kampus: 'Kampus 1 Sekar Kemuning',
       p_jenis: 'lab',
       p_kapasitas: 8,
       p_lokasi: 'Lantai 2',

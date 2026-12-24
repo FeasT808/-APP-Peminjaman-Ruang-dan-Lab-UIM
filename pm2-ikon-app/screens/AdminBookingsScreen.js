@@ -1,0 +1,317 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  ActivityIndicator,
+  Alert,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+import { useIsFocused } from '@react-navigation/native';
+import AppBadge from '../components/AppBadge';
+import AppButton from '../components/AppButton';
+import AppCard from '../components/AppCard';
+import AppInput from '../components/AppInput';
+import ErrorBanner from '../components/ErrorBanner';
+import StateMessage from '../components/StateMessage';
+import { SPACING, TYPOGRAPHY } from '../constants/theme';
+import { useSession } from '../contexts/SessionContext';
+import { useTheme } from '../contexts/ThemeContext';
+import { decideBooking, getPendingBookings } from '../services/adminBookings';
+import { formatTanggal } from '../utils/format';
+
+function getDecisionError(error) {
+  if (
+    error.code === '23P01' ||
+    error.message?.includes('peminjaman_tidak_bentrok')
+  ) {
+    return 'Tidak dapat menyetujui: ruang sudah disetujui untuk waktu yang bertabrakan.';
+  }
+  return error.message || 'Gagal memproses pengajuan. Coba lagi.';
+}
+
+export default function AdminBookingsScreen() {
+  const { colors } = useTheme();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
+  const { profile } = useSession();
+  const focused = useIsFocused();
+  const [bookings, setBookings] = useState([]);
+  const [status, setStatus] = useState('loading');
+  const [error, setError] = useState('');
+  const [refreshing, setRefreshing] = useState(false);
+  const [processingId, setProcessingId] = useState(null);
+  const [rejectingId, setRejectingId] = useState(null);
+  const [rejectionNote, setRejectionNote] = useState('');
+
+  const load = useCallback(async (mode = 'load') => {
+    if (mode === 'refresh') {
+      setRefreshing(true);
+    } else {
+      setStatus('loading');
+    }
+    setError('');
+
+    try {
+      setBookings(await getPendingBookings());
+      setStatus('success');
+    } catch (loadError) {
+      setError(loadError.message || 'Gagal memuat daftar pengajuan.');
+      if (mode !== 'refresh') setStatus('error');
+    } finally {
+      setRefreshing(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!focused) return undefined;
+    const timeout = setTimeout(() => load(), 0);
+    return () => clearTimeout(timeout);
+  }, [focused, load]);
+
+  const processDecision = async (booking, decision, note = null) => {
+    setProcessingId(booking.id);
+    setError('');
+    try {
+      await decideBooking(booking.id, decision, note);
+      setRejectingId(null);
+      setRejectionNote('');
+      await load();
+    } catch (decisionError) {
+      setError(getDecisionError(decisionError));
+    } finally {
+      setProcessingId(null);
+    }
+  };
+
+  const confirmApproval = (booking) => {
+    Alert.alert(
+      'Setujui pengajuan?',
+      `Setujui peminjaman ${booking.ruang?.nama ?? 'ruang'} oleh ${
+        booking.profiles?.nama ?? 'mahasiswa'
+      }?`,
+      [
+        { text: 'Batal', style: 'cancel' },
+        {
+          text: 'Setujui',
+          onPress: () => processDecision(booking, 'disetujui'),
+        },
+      ],
+    );
+  };
+
+  const beginRejection = (bookingId) => {
+    setRejectingId(bookingId);
+    setRejectionNote('');
+    setError('');
+  };
+
+  const submitRejection = (booking) => {
+    const note = rejectionNote.trim();
+    if (!note) {
+      setError('Alasan penolakan wajib diisi.');
+      return;
+    }
+    processDecision(booking, 'ditolak', note);
+  };
+
+  if (profile.role !== 'admin') {
+    return (
+      <StateMessage
+        tone="danger"
+        title="Akses khusus admin"
+        message="Akun ini tidak memiliki izin untuk memproses pengajuan."
+      />
+    );
+  }
+
+  return (
+    <ScrollView
+      style={styles.screen}
+      contentContainerStyle={styles.content}
+      refreshControl={
+        <RefreshControl
+          refreshing={refreshing}
+          onRefresh={() => load('refresh')}
+          tintColor={colors.primary}
+          colors={[colors.primary]}
+        />
+      }
+    >
+      <View style={styles.heading}>
+        <Text style={styles.eyebrow}>PENGELOLAAN</Text>
+        <Text style={styles.title}>Persetujuan pengajuan</Text>
+        <Text style={styles.description}>
+          Tinjau detail peminjaman sebelum menyetujui atau menolaknya.
+        </Text>
+      </View>
+
+      {status === 'loading' ? (
+        <View style={styles.loading}>
+          <ActivityIndicator size="large" color={colors.primary} />
+          <Text style={styles.description}>Memuat pengajuan...</Text>
+        </View>
+      ) : status === 'error' ? (
+        <StateMessage
+          tone="danger"
+          icon="wifi"
+          title="Pengajuan gagal dimuat"
+          message={error}
+          actionTitle="Coba Lagi"
+          actionIcon="rotate-right"
+          onAction={load}
+        />
+      ) : (
+        <>
+          <ErrorBanner message={error} />
+          {bookings.length ? (
+            bookings.map((booking) => {
+              const room = booking.ruang;
+              const isRejecting = rejectingId === booking.id;
+              const isProcessing = processingId === booking.id;
+
+              return (
+                <AppCard
+                  key={booking.id}
+                  title={room?.nama ?? 'Ruang'}
+                  subtitle={`${room?.kampus ?? 'Kampus'} · ${formatTanggal(
+                    booking.tanggal,
+                  )}`}
+                  icon="clipboard-list"
+                  right={<AppBadge label="Menunggu" variant="warning" />}
+                >
+                  <Text style={styles.detail}>
+                    Pemohon: {booking.profiles?.nama ?? 'Mahasiswa'}
+                  </Text>
+                  <Text style={styles.detail}>
+                    {booking.jam_mulai.slice(0, 5)}–
+                    {booking.jam_selesai.slice(0, 5)}
+                    {' · '}
+                    {booking.jumlah_peserta} peserta
+                    {room?.kapasitas
+                      ? ` dari kapasitas ${room.kapasitas}`
+                      : ''}
+                  </Text>
+                  <Text style={styles.detail}>
+                    Lokasi: {room?.lokasi ?? 'Tidak tersedia'}
+                  </Text>
+                  <Text style={styles.reasonLabel}>Keperluan</Text>
+                  <Text style={styles.detail}>{booking.keperluan}</Text>
+
+                  {isRejecting ? (
+                    <>
+                      <AppInput
+                        label="Alasan penolakan (wajib)"
+                        placeholder="Contoh: jadwal ruang bentrok"
+                        value={rejectionNote}
+                        onChangeText={setRejectionNote}
+                        maxLength={200}
+                        editable={!processingId}
+                      />
+                      <View style={styles.actionRow}>
+                        <AppButton
+                          title="Batal"
+                          variant="outline"
+                          disabled={Boolean(processingId)}
+                          onPress={() => {
+                            setRejectingId(null);
+                            setRejectionNote('');
+                          }}
+                          style={styles.actionButton}
+                        />
+                        <AppButton
+                          title="Kirim penolakan"
+                          icon="xmark"
+                          variant="danger"
+                          loading={isProcessing}
+                          disabled={!rejectionNote.trim() || Boolean(processingId)}
+                          onPress={() => submitRejection(booking)}
+                          style={styles.actionButton}
+                        />
+                      </View>
+                    </>
+                  ) : (
+                    <View style={styles.actionRow}>
+                      <AppButton
+                        title="Setujui"
+                        icon="check"
+                        loading={isProcessing && processingId === booking.id}
+                        disabled={Boolean(processingId)}
+                        onPress={() => confirmApproval(booking)}
+                        style={styles.actionButton}
+                      />
+                      <AppButton
+                        title="Tolak"
+                        icon="xmark"
+                        variant="outline"
+                        disabled={Boolean(processingId)}
+                        onPress={() => beginRejection(booking.id)}
+                        style={styles.actionButton}
+                      />
+                    </View>
+                  )}
+                </AppCard>
+              );
+            })
+          ) : (
+            <StateMessage
+              icon="circle-check"
+              title="Tidak ada pengajuan menunggu"
+              message="Pengajuan baru dari mahasiswa akan muncul di sini."
+            />
+          )}
+        </>
+      )}
+    </ScrollView>
+  );
+}
+
+const makeStyles = (colors) =>
+  StyleSheet.create({
+    screen: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    content: {
+      gap: SPACING.lg,
+      padding: SPACING.lg,
+      paddingBottom: SPACING.xxl,
+    },
+    heading: {
+      gap: SPACING.xs,
+    },
+    eyebrow: {
+      ...TYPOGRAPHY.caption,
+      color: colors.primary,
+      fontWeight: 'bold',
+      letterSpacing: 1,
+    },
+    title: {
+      ...TYPOGRAPHY.title,
+      color: colors.dark,
+    },
+    description: {
+      ...TYPOGRAPHY.body,
+      color: colors.muted,
+    },
+    loading: {
+      alignItems: 'center',
+      gap: SPACING.md,
+      paddingVertical: SPACING.xxl,
+    },
+    detail: {
+      ...TYPOGRAPHY.body,
+      color: colors.text,
+    },
+    reasonLabel: {
+      ...TYPOGRAPHY.label,
+      color: colors.dark,
+    },
+    actionRow: {
+      flexDirection: 'row',
+      gap: SPACING.sm,
+    },
+    actionButton: {
+      flex: 1,
+    },
+  });

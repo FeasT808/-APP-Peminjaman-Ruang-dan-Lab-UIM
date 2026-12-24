@@ -26,14 +26,14 @@ const JENIS = [
   { value: 'lab', label: 'Laboratorium' },
   { value: 'aula', label: 'Aula' },
 ];
-const GEDUNG = ['Gedung Utama', 'Gedung 2'];
+const KAMPUS = ['Kampus 1 Sekar Kemuning', 'Kampus 2 Maja Asem'];
 
 const roomForm = (room) => {
   const hours = room?.ruang_jam_operasional ?? [];
   return {
     id: room?.id ?? null,
     nama: room?.nama ?? '',
-    gedung: room?.gedung ?? GEDUNG[0],
+    kampus: room?.kampus ?? KAMPUS[0],
     jenis: room?.jenis ?? 'kelas',
     kapasitas: room ? String(room.kapasitas) : '',
     lokasi: room?.lokasi ?? '',
@@ -131,7 +131,7 @@ function RoomForm({ room, onCancel, onSaved }) {
       />
       <AppCard
         title={room ? 'Ubah detail ruang' : 'Tambah ruang'}
-        subtitle="Isi gedung, kapasitas maksimum, dan jadwal mingguan."
+        subtitle="Isi kampus, kapasitas maksimum, dan jadwal mingguan."
         icon="building"
       >
         <AppInput
@@ -143,15 +143,15 @@ function RoomForm({ room, onCancel, onSaved }) {
           maxLength={80}
         />
 
-        <Text style={styles.label}>Gedung</Text>
+        <Text style={styles.label}>Kampus</Text>
         <View style={styles.optionRow}>
-          {GEDUNG.map((gedung) => (
+          {KAMPUS.map((kampus) => (
             <AppButton
-              key={gedung}
-              title={gedung}
+              key={kampus}
+              title={kampus}
               size="sm"
-              variant={form.gedung === gedung ? 'primary' : 'outline'}
-              onPress={() => update('gedung')(gedung)}
+              variant={form.kampus === kampus ? 'primary' : 'outline'}
+              onPress={() => update('kampus')(kampus)}
             />
           ))}
         </View>
@@ -366,7 +366,7 @@ export default function AdminRoomsScreen() {
               <AppCard
                 key={room.id}
                 title={room.nama}
-                subtitle={`${room.gedung} · maksimal ${room.kapasitas} orang`}
+                subtitle={`${room.kampus} · maksimal ${room.kapasitas} orang`}
                 icon="door-open"
                 right={
                   <AppBadge

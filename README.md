@@ -7,7 +7,7 @@
 ![Expo](https://img.shields.io/badge/Expo_SDK-58-000020?style=for-the-badge&logo=expo&logoColor=white)
 ![React Native](https://img.shields.io/badge/React_Native-0.88-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
 ![React](https://img.shields.io/badge/React-19-149ECA?style=for-the-badge&logo=react&logoColor=white)
-![Jest](https://img.shields.io/badge/Jest-60_tes-C21325?style=for-the-badge&logo=jest&logoColor=white)
+![Jest](https://img.shields.io/badge/Jest-69_tes-C21325?style=for-the-badge&logo=jest&logoColor=white)
 [![Lisensi MIT](https://img.shields.io/badge/Lisensi-MIT-18794E?style=for-the-badge)](LICENSE)
 
 [Mulai cepat](#mulai-cepat) · [Fitur](#fitur) · [Arsitektur](#arsitektur) · [Build](#build-android) · [Perjalanan praktikum](#perjalanan-praktikum) · [Kolaborasi](#kolaborator) · [Lisensi](#lisensi)
@@ -43,7 +43,7 @@ Migrasi Supabase menyiapkan profil, ruang, jadwal operasional, peminjaman, valid
 <td width="50%" valign="top">
 
 ### Dashboard
-Tab Ruangan memeriksa slot berdasarkan hari dan jam; mahasiswa punya dashboard ringkasan sendiri, admin punya tab Kelola Ruang.
+Tab Ruangan memeriksa slot berdasarkan hari dan jam, menyediakan pencarian berdasarkan nama ruang dan kampus, serta menampilkan pilihan tipe ruangan. Mahasiswa punya dashboard ringkasan; admin dapat meninjau, menyetujui, atau menolak pengajuan pada tab Persetujuan.
 
 </td>
 </tr>
@@ -51,7 +51,7 @@ Tab Ruangan memeriksa slot berdasarkan hari dan jam; mahasiswa punya dashboard r
 <td colspan="2" valign="top">
 
 ### Tahap berikutnya
-Alur persetujuan admin, pembatalan pengajuan, dan riwayat peminjaman lengkap akan dikembangkan bertahap.
+Pembatalan pengajuan dan riwayat peminjaman lengkap akan dikembangkan bertahap.
 
 </td>
 </tr>
@@ -136,7 +136,7 @@ Jalankan dari folder `pm2-ikon-app`.
 |---|---|
 | `npm start` | Server pengembangan Expo |
 | `npm run android` / `npm run ios` | Buka langsung di Android atau iOS |
-| `npm test` | 51 tes unit |
+| `npm test` | Tes unit |
 | `npm run doctor` | Periksa dependensi dan konfigurasi |
 | `npm run bundle:uji` | Uji bundel Android |
 | `npm run build:apk` | APK lewat EAS (profil `preview`) |

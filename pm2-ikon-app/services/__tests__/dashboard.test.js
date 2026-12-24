@@ -62,6 +62,7 @@ describe('getHomeDashboard', () => {
       pendingCount: 2,
       bookings: [{ id: 'booking-1' }],
     });
+    expect(bookingQuery.fields).toContain('catatan_admin');
     expect(bookingQuery.filters).toContainEqual(['user_id', 'student-1']);
     expect(pendingQuery.filters).toEqual([
       ['status', 'menunggu'],

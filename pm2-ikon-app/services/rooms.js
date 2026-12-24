@@ -22,9 +22,9 @@ export async function getManagedRooms() {
   const { data, error } = await client
     .from('ruang')
     .select(
-      'id, nama, gedung, jenis, kapasitas, lokasi, aktif, ruang_jam_operasional(hari, jam_buka, jam_tutup)',
+      'id, nama, kampus, jenis, kapasitas, lokasi, aktif, ruang_jam_operasional(hari, jam_buka, jam_tutup)',
     )
-    .order('gedung')
+    .order('kampus')
     .order('nama');
   if (error) throw error;
   return data ?? [];
@@ -35,7 +35,7 @@ export async function saveRoom(room) {
   const { data, error } = await client.rpc('save_room_with_hours', {
     p_room_id: room.id ?? null,
     p_nama: room.nama.trim(),
-    p_gedung: room.gedung,
+    p_kampus: room.kampus,
     p_jenis: room.jenis,
     p_kapasitas: Number(room.kapasitas),
     p_lokasi: room.lokasi.trim(),

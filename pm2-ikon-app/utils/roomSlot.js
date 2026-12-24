@@ -1,15 +1,28 @@
 import { isJam, isTanggal } from './validators';
 
 export function validateRoomSlot(tanggal, jamMulai, jamSelesai, now = new Date()) {
-  return (
+  const validationError =
     isTanggal(tanggal) ||
     isJam(jamMulai) ||
     isJam(jamSelesai) ||
-    (jamSelesai <= jamMulai ? 'Jam selesai harus setelah jam mulai' : '') ||
-    (new Date(`${tanggal}T${jamMulai.replace('.', ':')}:00`) <= now
-      ? 'Waktu mulai harus di masa depan'
-      : '')
-  );
+    (jamSelesai <= jamMulai ? 'Jam selesai harus setelah jam mulai' : '');
+
+  if (validationError) return validationError;
+
+  const tanggalParts = tanggal.split('-').map(Number);
+  const jamParts = jamMulai.split('.').map(Number);
+  const [tahun, bulan, hari] = tanggalParts;
+  const [jam, menit] = jamParts;
+  const targetDate = tahun * 10000 + bulan * 100 + hari;
+  const currentDate =
+    now.getFullYear() * 10000 + (now.getMonth() + 1) * 100 + now.getDate();
+  const targetMinutes = jam * 60 + menit;
+  const currentMinutes = now.getHours() * 60 + now.getMinutes();
+
+  return targetDate < currentDate ||
+    (targetDate === currentDate && targetMinutes <= currentMinutes)
+    ? 'Waktu mulai harus di masa depan'
+    : '';
 }
 
 export function toSqlTime(jam) {

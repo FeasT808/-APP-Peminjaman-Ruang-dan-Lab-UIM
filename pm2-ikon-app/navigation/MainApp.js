@@ -6,6 +6,7 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import HeaderIconButton from '../components/HeaderIconButton';
 import TabIcon from '../components/TabIcon';
 import ThemeToggleButton from '../components/ThemeToggleButton';
+import AdminBookingsScreen from '../screens/AdminBookingsScreen';
 import AdminRoomsScreen from '../screens/AdminRoomsScreen';
 import RoleHomeScreen from '../screens/RoleHomeScreen';
 import RoomAvailabilityScreen from '../screens/RoomAvailabilityScreen';
@@ -71,6 +72,19 @@ export default function MainApp({ profile }) {
             tabBarIcon: (props) => <TabIcon name="door-open" {...props} />,
           }}
         />
+        {profile.role === 'admin' ? (
+          <Tab.Screen
+            name="Persetujuan"
+            component={AdminBookingsScreen}
+            options={{
+              title: 'Persetujuan Pengajuan',
+              tabBarLabel: 'Persetujuan',
+              tabBarIcon: (props) => (
+                <TabIcon name="clipboard-check" {...props} />
+              ),
+            }}
+          />
+        ) : null}
         {profile.role === 'admin' ? (
           <Tab.Screen
             name="Kelola Ruang"

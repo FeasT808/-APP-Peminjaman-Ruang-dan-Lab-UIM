@@ -25,6 +25,24 @@ describe('validasi slot ruang', () => {
     ).toBe('Waktu mulai harus di masa depan');
   });
 
+  test('menerima jadwal di tanggal berikutnya tanpa membandingkan jam lokal ke UTC', () => {
+    expect(
+      validateRoomSlot('2026-12-24', '08.00', '09.00', now),
+    ).toBe('');
+  });
+
+  test('menolak waktu mulai pada menit yang sedang berjalan', () => {
+    const nowWithSeconds = new Date(2026, 11, 23, 10, 30, 59);
+    expect(
+      validateRoomSlot(
+        '2026-12-23',
+        '10.30',
+        '11.30',
+        nowWithSeconds,
+      ),
+    ).toBe('Waktu mulai harus di masa depan');
+  });
+
   test('menghasilkan default slot berikutnya dan format waktu database', () => {
     expect(getDefaultRoomSlot(now)).toEqual({
       tanggal: '2026-12-23',
