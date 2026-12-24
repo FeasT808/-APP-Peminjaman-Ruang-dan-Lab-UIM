@@ -7,7 +7,7 @@
 ![Expo](https://img.shields.io/badge/Expo_SDK-58-000020?style=for-the-badge&logo=expo&logoColor=white)
 ![React Native](https://img.shields.io/badge/React_Native-0.88-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
 ![React](https://img.shields.io/badge/React-19-149ECA?style=for-the-badge&logo=react&logoColor=white)
-![Jest](https://img.shields.io/badge/Jest-69_tes-C21325?style=for-the-badge&logo=jest&logoColor=white)
+![Jest](https://img.shields.io/badge/Jest-75_tes-C21325?style=for-the-badge&logo=jest&logoColor=white)
 [![Lisensi MIT](https://img.shields.io/badge/Lisensi-MIT-18794E?style=for-the-badge)](LICENSE)
 
 [Mulai cepat](#mulai-cepat) · [Fitur](#fitur) · [Arsitektur](#arsitektur) · [Build](#build-android) · [Perjalanan praktikum](#perjalanan-praktikum) · [Kolaborasi](#kolaborator) · [Lisensi](#lisensi)

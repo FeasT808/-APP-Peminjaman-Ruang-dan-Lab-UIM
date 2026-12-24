@@ -12,6 +12,7 @@ import RoleHomeScreen from '../screens/RoleHomeScreen';
 import RoomAvailabilityScreen from '../screens/RoomAvailabilityScreen';
 import { useSession } from '../contexts/SessionContext';
 import { useTheme } from '../contexts/ThemeContext';
+import { getErrorMessage } from '../utils/errorMessage';
 import { makeNavigationTheme } from './navigationTheme';
 
 const Tab = createBottomTabNavigator();
@@ -23,7 +24,10 @@ function HeaderActions() {
     try {
       await logout();
     } catch (error) {
-      Alert.alert('Gagal keluar', error.message || 'Silakan coba lagi.');
+      Alert.alert(
+        'Gagal keluar',
+        getErrorMessage(error, 'Tidak dapat keluar dari akun. Coba lagi.'),
+      );
     }
   };
 

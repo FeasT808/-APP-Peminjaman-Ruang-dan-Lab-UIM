@@ -10,6 +10,7 @@ import { SPACING, TYPOGRAPHY } from '../constants/theme';
 import { useSession } from '../contexts/SessionContext';
 import { useTheme } from '../contexts/ThemeContext';
 import { getManagedRooms, saveRoom } from '../services/rooms';
+import { getErrorMessage } from '../utils/errorMessage';
 import { isJam } from '../utils/validators';
 
 const HARI = [
@@ -115,7 +116,12 @@ function RoomForm({ room, onCancel, onSaved }) {
       });
       await onSaved();
     } catch (saveError) {
-      setError(saveError.message || 'Gagal menyimpan data ruang.');
+      setError(
+        getErrorMessage(
+          saveError,
+          'Data ruang gagal disimpan. Periksa koneksi lalu coba lagi.',
+        ),
+      );
     } finally {
       setSaving(false);
     }
@@ -292,7 +298,12 @@ export default function AdminRoomsScreen() {
       setRooms(await getManagedRooms());
       setStatus('success');
     } catch (loadError) {
-      setError(loadError.message || 'Gagal memuat daftar ruang.');
+      setError(
+        getErrorMessage(
+          loadError,
+          'Daftar ruang gagal dimuat. Periksa koneksi lalu coba lagi.',
+        ),
+      );
       setStatus('error');
     }
   }, []);

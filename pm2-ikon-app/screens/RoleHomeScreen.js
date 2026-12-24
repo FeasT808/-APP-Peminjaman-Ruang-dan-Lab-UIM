@@ -14,6 +14,7 @@ import StateMessage from '../components/StateMessage';
 import { SPACING, TYPOGRAPHY } from '../constants/theme';
 import { useTheme } from '../contexts/ThemeContext';
 import useHomeDashboard from '../hooks/useHomeDashboard';
+import { getErrorMessage } from '../utils/errorMessage';
 import { formatTanggal } from '../utils/format';
 
 const STATUS = {
@@ -30,7 +31,13 @@ export default function RoleHomeScreen({ profile }) {
     useHomeDashboard(profile.id, profile.role);
 
   const bookings = dashboard?.bookings ?? [];
-  const refreshError = status === 'success' ? error : '';
+  const refreshError =
+    status === 'success'
+      ? getErrorMessage(
+          error,
+          'Ringkasan gagal diperbarui. Periksa koneksi lalu coba lagi.',
+        )
+      : '';
 
   return (
     <ScrollView
@@ -75,7 +82,10 @@ export default function RoleHomeScreen({ profile }) {
           tone="danger"
           icon="wifi"
           title="Ringkasan belum dapat dimuat"
-          message={error}
+          message={getErrorMessage(
+            error,
+            'Ringkasan gagal dimuat. Periksa koneksi lalu coba lagi.',
+          )}
           actionTitle="Coba Lagi"
           actionIcon="rotate-right"
           onAction={reload}

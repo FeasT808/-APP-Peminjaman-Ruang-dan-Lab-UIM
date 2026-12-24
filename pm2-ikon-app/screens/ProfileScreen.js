@@ -26,6 +26,7 @@ import { useTheme } from '../contexts/ThemeContext';
 import { formatJam } from '../utils/format';
 import { useSession } from '../contexts/SessionContext';
 import { useProfileData } from '../contexts/ProfileContext';
+import { getErrorMessage } from '../utils/errorMessage';
 
 const MENU = [
   { icon: 'bullhorn', label: 'Pengumuman', key: 'pengumuman' },
@@ -65,7 +66,12 @@ export default function ProfileScreen({ navigation }) {
   // App.js otomatis menampilkan LoginScreen.
   const keluar = async () => {
     setLoggingOut(true);
-    await logout();
+    try {
+      await logout();
+    } catch (error) {
+      Alert.alert('Gagal keluar', getErrorMessage(error));
+      setLoggingOut(false);
+    }
   };
 
  

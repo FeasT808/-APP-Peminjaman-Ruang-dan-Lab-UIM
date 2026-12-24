@@ -26,8 +26,12 @@ export default function SessionIssueScreen() {
         title="Profil belum dapat dimuat"
         message={
           logoutError ||
-          profileError ||
-          'Periksa konfigurasi Supabase dan jalankan migrasi database.'
+          (profileError
+            ? getErrorMessage(
+                profileError,
+                'Profil gagal dimuat. Periksa koneksi lalu coba lagi.',
+              )
+            : 'Periksa konfigurasi Supabase dan jalankan migrasi database.')
         }
         tone="danger"
         actionTitle="Keluar"

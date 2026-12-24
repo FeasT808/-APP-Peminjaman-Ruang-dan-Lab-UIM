@@ -8,6 +8,7 @@ import StateMessage from '../components/StateMessage';
 import { SPACING, TYPOGRAPHY } from '../constants/theme';
 import { useTheme } from '../contexts/ThemeContext';
 import { createRoomBooking } from '../services/rooms';
+import { getErrorMessage } from '../utils/errorMessage';
 import { formatTanggal } from '../utils/format';
 
 export default function RoomBookingForm({
@@ -57,7 +58,12 @@ export default function RoomBookingForm({
       onBooked();
       setSubmitted(true);
     } catch (bookingError) {
-      setError(bookingError.message || 'Gagal mengirim pengajuan peminjaman.');
+      setError(
+        getErrorMessage(
+          bookingError,
+          'Pengajuan gagal dikirim. Periksa koneksi lalu coba lagi.',
+        ),
+      );
     } finally {
       setLoading(false);
     }

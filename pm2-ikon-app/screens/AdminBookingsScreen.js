@@ -19,17 +19,8 @@ import { SPACING, TYPOGRAPHY } from '../constants/theme';
 import { useSession } from '../contexts/SessionContext';
 import { useTheme } from '../contexts/ThemeContext';
 import { decideBooking, getPendingBookings } from '../services/adminBookings';
+import { getErrorMessage } from '../utils/errorMessage';
 import { formatTanggal } from '../utils/format';
-
-function getDecisionError(error) {
-  if (
-    error.code === '23P01' ||
-    error.message?.includes('peminjaman_tidak_bentrok')
-  ) {
-    return 'Tidak dapat menyetujui: ruang sudah disetujui untuk waktu yang bertabrakan.';
-  }
-  return error.message || 'Gagal memproses pengajuan. Coba lagi.';
-}
 
 export default function AdminBookingsScreen() {
   const { colors } = useTheme();
@@ -56,7 +47,12 @@ export default function AdminBookingsScreen() {
       setBookings(await getPendingBookings());
       setStatus('success');
     } catch (loadError) {
-      setError(loadError.message || 'Gagal memuat daftar pengajuan.');
+      setError(
+        getErrorMessage(
+          loadError,
+          'Daftar pengajuan gagal dimuat. Periksa koneksi lalu coba lagi.',
+        ),
+      );
       if (mode !== 'refresh') setStatus('error');
     } finally {
       setRefreshing(false);
@@ -78,7 +74,12 @@ export default function AdminBookingsScreen() {
       setRejectionNote('');
       await load();
     } catch (decisionError) {
-      setError(getDecisionError(decisionError));
+      setError(
+        getErrorMessage(
+          decisionError,
+          'Pengajuan gagal diproses. Periksa koneksi lalu coba lagi.',
+        ),
+      );
     } finally {
       setProcessingId(null);
     }

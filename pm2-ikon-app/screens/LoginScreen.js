@@ -61,7 +61,12 @@ export default function LoginScreen() {
       }
     } catch (error) {
       setServerError(
-        error.name === 'AuthApiError' ? error.message : getErrorMessage(error),
+        getErrorMessage(
+          error,
+          isRegistering
+            ? 'Pendaftaran gagal. Periksa data dan coba lagi.'
+            : 'Gagal masuk. Periksa koneksi lalu coba lagi.',
+        ),
       );
     } finally {
       setLoading(false);

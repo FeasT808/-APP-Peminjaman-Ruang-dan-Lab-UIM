@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { getRoomAvailability } from '../services/rooms';
+import { getErrorMessage } from '../utils/errorMessage';
 
 const EMPTY_STATE = {
   key: '',
@@ -61,8 +62,10 @@ export default function useRoomAvailability({
               mode === 'refresh' && current.key === key
                 ? current.status
                 : 'error',
-            error:
-              loadError.message || 'Gagal memeriksa ketersediaan ruang.',
+            error: getErrorMessage(
+              loadError,
+              'Ketersediaan ruang gagal dimuat. Periksa koneksi lalu coba lagi.',
+            ),
             refreshing: false,
           }));
         }

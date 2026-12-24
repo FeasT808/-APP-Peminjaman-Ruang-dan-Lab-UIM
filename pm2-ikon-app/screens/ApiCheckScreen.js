@@ -9,6 +9,7 @@ import AppCard from '../components/AppCard';
 import AppBadge from '../components/AppBadge';
 import { API_URL } from '../constants/api';
 import { COLORS, RADIUS, SPACING, TYPOGRAPHY } from '../constants/theme';
+import { getErrorMessage } from '../utils/errorMessage';
  
 export default function ApiCheckScreen() {
   const [status, setStatus] = useState(null);
@@ -26,7 +27,7 @@ export default function ApiCheckScreen() {
       setHasil(JSON.stringify(data, null, 2));
     } catch (err) {
       setStatus('Gagal');
-      setHasil(err.message);
+      setHasil(getErrorMessage(err, 'Tidak dapat mengambil data. Coba lagi.'));
     } finally {
       setLoading(false);
     }
