@@ -2,16 +2,19 @@
 // Layar uji koneksi: memanggil REST API dengan fetch secara langsung
 // dan menampilkan status serta isi respons JSON apa adanya.
  
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import AppButton from '../components/AppButton';
 import AppCard from '../components/AppCard';
 import AppBadge from '../components/AppBadge';
 import { API_URL } from '../constants/api';
-import { COLORS, RADIUS, SPACING, TYPOGRAPHY } from '../constants/theme';
+import { RADIUS, SPACING, TYPOGRAPHY } from '../constants/theme';
+import { useTheme } from '../contexts/ThemeContext';
 import { getErrorMessage } from '../utils/errorMessage';
  
 export default function ApiCheckScreen() {
+  const { colors } = useTheme();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const [status, setStatus] = useState(null);
   const [hasil, setHasil] = useState('');
   const [loading, setLoading] = useState(false);
@@ -72,10 +75,10 @@ export default function ApiCheckScreen() {
   );
 }
  
-const styles = StyleSheet.create({
+const makeStyles = (colors) => StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: COLORS.background,
+    backgroundColor: colors.background,
   },
   content: {
     paddingTop: 64,
@@ -85,17 +88,19 @@ const styles = StyleSheet.create({
   },
   title: {
     ...TYPOGRAPHY.title,
-    color: COLORS.dark,
+    color: colors.dark,
   },
   box: {
-    backgroundColor: COLORS.dark,
+    backgroundColor: colors.card,
     borderRadius: RADIUS.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
     padding: SPACING.lg,
   },
   code: {
     fontFamily: Platform.select({ ios: 'Menlo', default: 'monospace' }),
     fontSize: 13,
     lineHeight: 20,
-    color: COLORS.white,
+    color: colors.text,
   },
 });

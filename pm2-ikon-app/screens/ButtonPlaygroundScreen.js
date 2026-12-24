@@ -1,9 +1,12 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import AppButton from "../components/AppButton";
-import { COLORS, SIZES } from "../constants/theme";
+import { SIZES } from "../constants/theme";
+import { useTheme } from "../contexts/ThemeContext";
 
 export default function ButtonPlaygroundScreen() {
+  const { colors } = useTheme();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const [count, setCount] = useState(0);
   const [saving, setSaving] = useState(false);
 
@@ -83,20 +86,20 @@ export default function ButtonPlaygroundScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: COLORS.background },
+const makeStyles = (colors) => StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.background },
   content: {
     paddingTop: 64,
     paddingHorizontal: SIZES.padding,
     paddingBottom: 32,
     gap: 12,
   },
-  title: { fontSize: 24, fontWeight: "bold", color: COLORS.dark },
-  counter: { fontSize: 16, color: COLORS.text },
+  title: { fontSize: 24, fontWeight: "bold", color: colors.dark },
+  counter: { fontSize: 16, color: colors.text },
   section: {
     fontSize: 14,
     fontWeight: "bold",
-    color: COLORS.muted,
+    color: colors.muted,
     marginTop: 8,
   },
   row: {

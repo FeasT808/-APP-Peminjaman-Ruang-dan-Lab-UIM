@@ -1,8 +1,11 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Button, Pressable, StyleSheet, Text, View } from "react-native";
-import { COLORS, SIZES } from "../constants/theme";
+import { SIZES } from "../constants/theme";
+import { useTheme } from "../contexts/ThemeContext";
 
 export default function PressableDemoScreen() {
+  const { colors } = useTheme();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const [count, setCount] = useState(0);
   const [log, setLog] = useState([]);
 
@@ -25,7 +28,7 @@ export default function PressableDemoScreen() {
         onLongPress={() => catat("onLongPress")}
         style={({ pressed }) => [
           styles.box,
-          { backgroundColor: pressed ? COLORS.dark : COLORS.primary },
+          { backgroundColor: pressed ? colors.dark : colors.primary },
         ]}
       >
         {({ pressed }) => (
@@ -47,37 +50,41 @@ export default function PressableDemoScreen() {
       </View>
 
       <Text style={styles.section}>Pembanding: Button bawaan</Text>
-      <Button title="Button bawaan" onPress={() => catat("Button")} />
+      <Button
+        title="Button bawaan"
+        color={colors.primary}
+        onPress={() => catat("Button")}
+      />
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors) => StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: COLORS.background,
+    backgroundColor: colors.background,
     paddingTop: 64,
     paddingHorizontal: SIZES.padding,
     gap: 12,
   },
-  title: { fontSize: 24, fontWeight: "bold", color: COLORS.dark },
+  title: { fontSize: 24, fontWeight: "bold", color: colors.dark },
   box: {
     height: 120,
     borderRadius: SIZES.radius,
     alignItems: "center",
     justifyContent: "center",
   },
-  boxText: { fontSize: 18, fontWeight: "bold", color: COLORS.card },
-  counter: { fontSize: 16, color: COLORS.dark },
-  section: { fontSize: 14, fontWeight: "bold", color: COLORS.muted },
+  boxText: { fontSize: 18, fontWeight: "bold", color: colors.onPrimary },
+  counter: { fontSize: 16, color: colors.dark },
+  section: { fontSize: 14, fontWeight: "bold", color: colors.muted },
   logBox: {
     minHeight: 150,
-    backgroundColor: COLORS.card,
+    backgroundColor: colors.card,
     borderRadius: SIZES.radius,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     padding: 12,
     gap: 4,
   },
-  logText: { fontSize: 14, color: COLORS.text },
+  logText: { fontSize: 14, color: colors.text },
 });
