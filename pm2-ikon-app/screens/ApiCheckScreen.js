@@ -1,6 +1,6 @@
 // screens/ApiCheckScreen.js
 // Layar uji koneksi: memanggil REST API dengan fetch secara langsung
-// dan menampilkan status serta isi respons JSON apa adanya.
+// dan menampilkan status serta isi respons JSON   apa adanya.
  
 import { useMemo, useState } from 'react';
 import { Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
