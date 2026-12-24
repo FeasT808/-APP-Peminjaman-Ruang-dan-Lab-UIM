@@ -1,21 +1,21 @@
 {
   "expo": {
-    "name": "Kampus Mobile",
-    "slug": "kampus-mobile",
+    "name": "Peminjaman Ruangan UIM Cirebon",
+    "slug": "peminjaman-ruang-uim",
     "version": "0.2.0",
-    "description": "Aplikasi informasi kampus: pengumuman dan agenda.",
+    "description": "Aplikasi untuk mengajukan peminjaman ruangan di UIM Cirebon.",
     "orientation": "portrait",
-    "icon": "./assets/icon.png",
+    "icon": "./assets/uim-app-icon.png",
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "id.ac.mahardika.kampusmobile"
+      "bundleIdentifier": "id.ac.uimcirebon.peminjamanruangan"
     },
     "android": {
-      "package": "id.ac.mahardika.kampusmobile",
+      "package": "id.ac.uimcirebon.peminjamanruangan",
       "adaptiveIcon": {
-        "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#2F6FED"
+        "foregroundImage": "./assets/uim-adaptive-icon.png",
+        "backgroundColor": "#FFFFFF"
       }
     },
     "web": {
@@ -29,7 +29,7 @@
       [
         "expo-splash-screen",
         {
-          "image": "./assets/splash-icon.png",
+          "image": "./assets/uim-splash-icon.png",
           "resizeMode": "contain",
           "backgroundColor": "#ffffff"
         }
